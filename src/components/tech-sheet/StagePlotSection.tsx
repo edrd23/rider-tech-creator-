@@ -1,0 +1,496 @@
+
+'use client';
+
+import * as React from 'react';
+import type { StageElement, StageSettings, LegendItem, InputChannel, MusicianGroup, IEMMix } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Move, Trash2, Edit, Palette, Lock, Unlock, View, ChevronDown, Maximize, Maximize2, Minimize2, MoveHorizontal, MoveVertical } from 'lucide-react';
+import { 
+    AlertDialog, 
+    AlertDialogAction, 
+    AlertDialogCancel, 
+    AlertDialogContent, 
+    AlertDialogDescription, 
+    AlertDialogFooter, 
+    AlertDialogHeader, 
+    AlertDialogTitle, 
+    AlertDialogTrigger 
+} from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Slider } from '@/components/ui/slider';
+import { Separator } from '@/components/ui/separator';
+
+const STRAIGHT_STAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M8 22h8"/><path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 14v-4"/></svg>`;
+const BOOM_STAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8M12 16v6M12 16c2 0 3.5-1.5 3.5-3.5V10"/><circle cx="12" cy="10" r="1"/><path d="M17 5l-9 4M15 10c0-2.5-2-4.5-4.5-4.5L9 6"/></svg>`;
+const STAGE_BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01M17 12h.01"/></svg>`;
+const DI_BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="6" rx="1"/><path d="M8 9V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M14 15v2h-4v-2"/></svg>`;
+const AMP_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="18"/><circle cx="16" cy="16" r="1.5"/><circle cx="8" cy="16" r="1.5"/></svg>`;
+
+const STATIC_LEGEND_ITEMS: LegendItem[] = [
+    { category: '🎚️ Audio', symbol: '🔈', label: 'Monitor', isSmall: true, size: { width: 0.5, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: '🔊', label: 'Drum Fill', size: { width: 0.8, height: 0.8 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', size: { width: 0.8, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: DI_BOX_SVG, label: 'DI Box', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp Basso', size: { width: 0.6, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp GT', size: { width: 0.6, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: '🎛️', label: 'Mixer', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎙️ Aste Mic', symbol: STRAIGHT_STAND_SVG, label: 'Dritta', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎙️ Aste Mic', symbol: BOOM_STAND_SVG, label: 'Giraffa', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 32', isSmall: true, size: { width: 0.6, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 64', isSmall: true, size: { width: 0.6, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+];
+
+const INPUT_LEGEND_MAP = [
+    { keywords: ['vocal', 'voce', 'coro'], symbol: '🎤', size: { width: 0.6, height: 0.6 } },
+    { keywords: ['guitar', 'chitarra'], symbol: '🎸', size: { width: 0.6, height: 0.6 } },
+    { keywords: ['bass', 'basso'], symbol: '🎸', size: { width: 0.6, height: 0.6 } },
+    { keywords: ['keys', 'tastiera', 'piano'], symbol: '🎹', size: { width: 1.1, height: 0.8 } },
+    { keywords: ['sax', 'tromba', 'fiati'], symbol: '🎺', size: { width: 0.6, height: 0.6 } },
+    { keywords: ['drum', 'batteria', 'kick', 'snare'], symbol: '🥁', size: { width: 1.2, height: 1 } },
+];
+
+const ColorPalettePopover = ({ onColorChange, children }: any) => {
+    const [open, setOpen] = React.useState(false);
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>{children}</PopoverTrigger>
+            <PopoverContent className="w-auto p-2 shadow-2xl border-2" align="center" side="top">
+                 <div className="grid grid-cols-4 gap-2">
+                    {['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#43aa8b', '#4d908e', '#577590'].map(c => (
+                        <Button 
+                            key={c} 
+                            style={{ backgroundColor: c }} 
+                            className="h-7 w-7 rounded-full p-0 border hover:scale-110 transition-transform" 
+                            onClick={() => { onColorChange(c); setOpen(false); }} 
+                        />
+                    ))}
+                </div>
+            </PopoverContent>
+        </Popover>
+    );
+};
+
+const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView }: any) => {
+    const isSvg = (s: string) => s && s.trim().startsWith('<svg');
+    const widthPx = element.width * scale;
+    const heightPx = element.height * scale;
+    const musician = musicianGroups.find((m: any) => m.id === element.musicianId);
+    const mix = musician?.iemMixId ? iemMixes.find((m: any) => m.id === musician.iemMixId) : null;
+    const mixLabel = mix ? (mix.type === 'stereo' ? `Mix ${mix.id}-${mix.id+1}` : `Mix ${mix.id}`) : null;
+    const finalMixName = mix?.name || mixLabel || null;
+
+    const displaySymbol = React.useMemo(() => {
+        const label = (element.label || '').toLowerCase();
+        if (label.includes('vocal') || label.includes('voce')) return '🎙️';
+        if (element.type === 'musician') return '👤';
+        return element.symbol;
+    }, [element.type, element.label, element.symbol]);
+
+    return (
+        <div 
+            id={`el-${element.id}`} 
+            className={cn("absolute cursor-move select-none group transition-all duration-100", isSelected && "z-10", is3dView && "transform-gpu")} 
+            style={{ left: `${element.x}%`, top: `${element.y}%`, width: `${widthPx}px`, height: `${heightPx}px`, transform: 'translate(-50%, -50%)' }} 
+            onMouseDown={e => onMouseDown(e, element.id)}
+        >
+            <div className={cn("element-3d w-full h-full", is3dView && "[transform-style:preserve-3d]")} style={{'--width': `${widthPx}px`} as any}>
+              <div 
+                className="face front flex items-center justify-center shadow-lg rounded-md border border-black/10" 
+                style={{ 
+                    backgroundColor: element.color || 'hsl(var(--card))', 
+                    color: element.color ? 'white' : 'currentColor', 
+                    fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
+                }}
+              >
+                  {isSvg(displaySymbol) ? (
+                      <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
+                  ) : (
+                      <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
+                  )}
+              </div>
+              {is3dView && (
+                <>
+                    <div className="face top" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(1.2)'}} />
+                    <div className="face side" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(0.8)'}} />
+                </>
+              )}
+            </div>
+            <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden" onMouseDown={e => e.stopPropagation()}>
+                 <Button variant="outline" size="icon" className="h-6 w-6 bg-background shadow-sm hover:scale-110" onClick={() => onOpenEdit(element.id)}>
+                    <Edit className="h-3 w-3" />
+                 </Button>
+                 <ColorPalettePopover onColorChange={(c: string) => onUpdate(element.id, { color: c })}>
+                    <Button variant="outline" size="icon" className="h-6 w-6 bg-background shadow-sm hover:scale-110">
+                        <Palette className="h-3 w-3" />
+                    </Button>
+                 </ColorPalettePopover>
+                 <Button variant="destructive" size="icon" className="h-6 w-6 shadow-sm hover:scale-110" onClick={() => onDelete(element.id)}>
+                    <Trash2 className="h-3 w-3" />
+                 </Button>
+            </div>
+            <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 6px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
+                <div className="flex flex-col items-center bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-sm border">
+                    <span className="font-bold text-[10px] whitespace-nowrap">
+                        {element.label}
+                    </span>
+                    {finalMixName && (
+                        <span className="text-[9px] text-primary font-black whitespace-nowrap uppercase">
+                            {finalMixName}
+                        </span>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+});
+
+export default function StagePlotSection({ stageElements, setStageElements, stageSettings, setStageSettings, inputs, onUpdateElement, selectedElementIds, setSelectedElementIds, musicianGroups, iemMixes, isStageLocked, setIsStageLocked, isSidebarCollapsed }: any) {
+    const designerAreaRef = React.useRef<HTMLDivElement>(null);
+    const layoutContainerRef = React.useRef<HTMLDivElement>(null);
+    const sectionRef = React.useRef<HTMLDivElement>(null);
+    const [is3dView, setIs3dView] = React.useState(false);
+    const [isFullscreen, setIsFullscreen] = React.useState(false);
+    const [editingElementId, setEditingElementId] = React.useState<string | null>(null);
+    const [editText, setEditText] = React.useState('');
+    const dragActionRef = React.useRef<any>({ type: null, startX: 0, startY: 0, initialPositions: new Map() });
+
+    const toggleFullScreen = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (!sectionRef.current) return;
+
+        if (!document.fullscreenElement) {
+            sectionRef.current.requestFullscreen().catch(err => {
+                console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    };
+
+    React.useEffect(() => {
+        const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+        document.addEventListener('fullscreenchange', handleFsChange);
+        return () => document.removeEventListener('fullscreenchange', handleFsChange);
+    }, []);
+
+    const legendItems = React.useMemo(() => {
+        const items: LegendItem[] = [];
+        const addedLabels = new Set<string>();
+
+        const add = (item: LegendItem) => {
+            if (!addedLabels.has(item.label)) {
+                items.push(item);
+                addedLabels.add(item.label);
+            }
+        };
+
+        (musicianGroups || []).forEach((g: any) => {
+            add({ 
+                category: '🧑‍🎤 Band', symbol: '👤', label: g.name, 
+                size: { width: 0.7, height: 0.7 }, type: 'musician', 
+                musicianId: g.id, color: g.color, isSmall: false, isGroup: false, groupKeywords: null 
+            });
+        });
+
+        (inputs || []).forEach((i: any) => {
+            if (!i.name) return;
+            const labelLower = i.name.toLowerCase();
+            let symbol = '🎵';
+            let size = { width: 0.6, height: 0.6 };
+
+            for (const map of INPUT_LEGEND_MAP) {
+                if (map.keywords.some(kw => labelLower.includes(kw))) {
+                    symbol = map.symbol;
+                    size = map.size;
+                    break;
+                }
+            }
+
+            add({ 
+                category: '🎵 Strumenti', symbol, label: i.name, 
+                size, type: 'instrument', color: i.color, 
+                musicianId: null, isSmall: false, isGroup: false, groupKeywords: null 
+            });
+        });
+
+        STATIC_LEGEND_ITEMS.forEach(i => add(i));
+
+        return items;
+    }, [inputs, musicianGroups]);
+
+    const handleAutoZoom = () => {
+        if (typeof window === 'undefined') return;
+        const sidebarWidth = window.innerWidth >= 1024 ? (isSidebarCollapsed ? 80 : 250) : 0;
+        const mainPadding = 64; 
+        const containerPadding = 48; 
+        const availableWidth = window.innerWidth - sidebarWidth - mainPadding - containerPadding;
+
+        if (availableWidth > 0 && stageSettings.width > 0) {
+            const newScale = Math.floor(availableWidth / stageSettings.width);
+            const clampedScale = Math.max(10, Math.min(150, newScale));
+            setStageSettings((prev: any) => ({ ...prev, scale: clampedScale }));
+        }
+    };
+
+    const handleMouseDown = (e: React.MouseEvent, id: string) => {
+        if (isStageLocked) return; 
+        e.preventDefault(); 
+        e.stopPropagation();
+        const current = new Set(selectedElementIds); 
+        if (!e.shiftKey && !current.has(id)) current.clear(); 
+        current.add(id); 
+        setSelectedElementIds(current);
+        const initial = new Map(); 
+        stageElements.forEach((el: any) => { 
+            if (current.has(el.id)) initial.set(el.id, { x: el.x, y: el.y }); 
+        });
+        dragActionRef.current = { type: 'dragging', startX: e.clientX, startY: e.clientY, initialPositions: initial };
+    };
+
+    React.useEffect(() => {
+        const handleMove = (e: MouseEvent) => {
+            if (dragActionRef.current.type !== 'dragging' || !designerAreaRef.current) return;
+            const dx = ((e.clientX - dragActionRef.current.startX) / designerAreaRef.current.offsetWidth) * 100;
+            const dy = ((e.clientY - dragActionRef.current.startY) / designerAreaRef.current.offsetHeight) * 100;
+            setStageElements((prev: any) => prev.map((el: any) => {
+                const init = dragActionRef.current.initialPositions.get(el.id);
+                return init ? { ...el, x: Math.max(0, Math.min(100, init.x + dx)), y: Math.max(0, Math.min(100, init.y + dy)) } : el;
+            }));
+        };
+        const handleUp = () => { dragActionRef.current.type = null; };
+        window.addEventListener('mousemove', handleMove); 
+        window.addEventListener('mouseup', handleUp);
+        return () => { 
+            window.removeEventListener('mousemove', handleMove); 
+            window.removeEventListener('mouseup', handleUp); 
+        };
+    }, [setStageElements]);
+
+    return (
+        <Collapsible defaultOpen>
+            <Card ref={sectionRef} className={cn("transition-all duration-300", isFullscreen && "p-8 bg-background overflow-auto")}>
+                <CollapsibleTrigger asChild>
+                    <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center justify-center h-12 w-12 rounded-lg border bg-muted flex-shrink-0">
+                                <Move className="h-6 w-6 text-muted-foreground" />
+                            </div>
+                            <div className="overflow-hidden">
+                                <CardTitle className="truncate text-lg sm:text-2xl">Stage Plot Designer</CardTitle>
+                                <CardDescription className="truncate hidden sm:block">Progettazione visiva e posizionamento attrezzatura.</CardDescription>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+                            <Button 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={toggleFullScreen} 
+                                className="h-9 font-black shadow-sm px-4 uppercase tracking-tighter text-[10px] bg-secondary/50 hover:bg-secondary border-2 border-primary/20 transition-all hidden sm:flex"
+                            >
+                                {isFullscreen ? <Minimize2 className="mr-2 h-3 w-3" /> : <Maximize2 className="mr-2 h-3 w-3" />}
+                                {isFullscreen ? 'Chiudi' : 'Full Screen'}
+                            </Button>
+                            <div className="text-muted-foreground transition-transform duration-300 group-data-[state=open]:rotate-180 ml-2">
+                                <ChevronDown className='h-5 w-5' />
+                            </div>
+                        </div>
+                    </CardHeader>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                    <CardContent>
+                        <div className="bg-muted/50 rounded-xl p-3 mb-6 flex flex-wrap items-center justify-center gap-6 border shadow-inner">
+                            <div className="flex items-center gap-2">
+                                <Label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1"><MoveHorizontal className="h-3 w-3"/> Larghezza (m)</Label>
+                                <Input 
+                                    type="number" step="0.5" 
+                                    className="w-20 h-8 font-bold" 
+                                    value={stageSettings.width} 
+                                    onChange={e => setStageSettings((p: any) => ({ ...p, width: parseFloat(e.target.value) || 0 }))} 
+                                />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1"><MoveVertical className="h-3 w-3"/> Profondità (m)</Label>
+                                <Input 
+                                    type="number" step="0.5" 
+                                    className="w-20 h-8 font-bold" 
+                                    value={stageSettings.depth} 
+                                    onChange={e => setStageSettings((p: any) => ({ ...p, depth: parseFloat(e.target.value) || 0 }))} 
+                                />
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Label className="text-[10px] uppercase font-bold text-muted-foreground">Scala ({stageSettings.scale}px/m)</Label>
+                                <Slider 
+                                    className="w-32" 
+                                    value={[stageSettings.scale]} 
+                                    min={10} max={150} 
+                                    onValueChange={v => setStageSettings((p: any) => ({ ...p, scale: v[0] }))} 
+                                />
+                            </div>
+                            <Separator orientation="vertical" className="h-8 mx-2" />
+                            <TooltipProvider>
+                              <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="outline" size="icon" onClick={handleAutoZoom} className="h-9 w-9 bg-background shadow-sm">
+                                            <Maximize className="h-4 w-4" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Adatta allo schermo</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button 
+                                            variant={isStageLocked ? "default" : "outline"} 
+                                            size="icon" 
+                                            onClick={() => setIsStageLocked(!isStageLocked)} 
+                                            className={cn("h-9 w-9 rounded-lg transition-all shadow-sm", isStageLocked && "bg-blue-600 hover:bg-blue-700 text-white")}
+                                        >
+                                            {isStageLocked ? <Lock className="h-4 w-4"/> : <Unlock className="h-4 w-4"/>}
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Blocca Stage</TooltipContent>
+                                </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button 
+                                            variant={is3dView ? "default" : "outline"} 
+                                            size="icon" 
+                                            onClick={() => setIs3dView(!is3dView)} 
+                                            className={cn("h-9 w-9 rounded-lg transition-all shadow-sm", is3dView && "bg-primary text-white")}
+                                        >
+                                            <View className="h-4 w-4"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Vista 3D</TooltipContent>
+                                </Tooltip>
+                              </div>
+                            </TooltipProvider>
+                        </div>
+
+                        <div ref={layoutContainerRef} className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6">
+                            <div className="h-full">
+                                <div className="bg-muted/50 rounded-xl p-2 border space-y-2 overflow-hidden flex flex-col h-full max-h-[600px]">
+                                    <h3 className="font-bold text-center text-[8px] uppercase tracking-widest text-muted-foreground mb-1">Libreria Elementi</h3>
+                                    <div className="space-y-3 overflow-y-auto pr-1">
+                                        {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
+                                            <div key={cat} className="space-y-1">
+                                                <Label className="text-[7px] font-black uppercase text-muted-foreground/60">{cat}</Label>
+                                                <div className="grid grid-cols-1 gap-1">
+                                                    {legendItems.filter(i => i.category === cat).map(i => (
+                                                        <div 
+                                                            key={i.label} 
+                                                            draggable 
+                                                            onDragStart={e => e.dataTransfer.setData('application/json', JSON.stringify(i))} 
+                                                            className="flex items-center gap-1.5 p-1 rounded-md border bg-card cursor-grab text-[10px] hover:border-primary/50 hover:shadow-sm transition-all active:cursor-grabbing group"
+                                                        >
+                                                            <div 
+                                                                className="text-xs w-5 h-5 flex items-center justify-center rounded-sm group-hover:bg-primary/10 transition-colors shrink-0"
+                                                                style={{ backgroundColor: i.color ? `${i.color}20` : undefined }}
+                                                            >
+                                                                {i.symbol.startsWith('<svg') ? <div className="w-3.5 h-3.5 text-primary" dangerouslySetInnerHTML={{ __html: i.symbol }} /> : <span>{i.symbol}</span>}
+                                                            </div>
+                                                            <span className="font-bold truncate leading-none">{i.label}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="pt-2 mt-auto border-t">
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" className="w-full text-destructive text-[9px] h-6 font-bold hover:bg-destructive hover:text-white uppercase tracking-tighter">Pulisci Stage</Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent className="shadow-2xl border-2">
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Confermi la pulizia?</AlertDialogTitle>
+                                                    <AlertDialogDescription>Tutti gli elementi verranno rimossi definitivamente dal palco.</AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                                    <AlertDialogAction className="bg-destructive" onClick={() => setStageElements([])}>Conferma</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className={cn("relative transition-all duration-500", is3dView && "[perspective:2000px]")}>
+                                <div 
+                                    id="stage-plot-render-area" 
+                                    className={cn("relative bg-card rounded-xl shadow-2xl border-2 overflow-hidden flex flex-col mx-auto transition-transform duration-700", is3dView && "[transform-style:preserve-3d] [transform:rotateX(55deg)]")} 
+                                    style={{ width: `${stageSettings.width * stageSettings.scale}px`, height: `${stageSettings.depth * stageSettings.scale}px`, maxWidth: '100%' }}
+                                >
+                                    <div 
+                                        ref={designerAreaRef} 
+                                        className={cn("relative bg-background/50 border-2 border-dashed flex-grow transition-colors", isStageLocked ? "cursor-default" : "cursor-crosshair hover:bg-primary/5")} 
+                                        onDrop={e => {
+                                            e.preventDefault(); 
+                                            const data = e.dataTransfer.getData('application/json'); 
+                                            if (!data || !designerAreaRef.current) return;
+                                            const item = JSON.parse(data); 
+                                            const rect = designerAreaRef.current.getBoundingClientRect();
+                                            const x = ((e.clientX - rect.left) / rect.width) * 100; 
+                                            const y = ((e.clientY - rect.top) / rect.height) * 100;
+                                            
+                                            setStageElements((p: any) => [...p, { id: Date.now().toString(), symbol: item.symbol, label: item.label, x, y, width: item.size.width, height: item.size.height, type: item.type, color: item.color, musicianId: item.musicianId }]);
+                                        }} 
+                                        onDragOver={e => e.preventDefault()}
+                                    >
+                                        {stageElements.map((el: any) => (
+                                            <DraggableStageElement 
+                                                key={el.id} 
+                                                element={el} 
+                                                scale={stageSettings.scale} 
+                                                isSelected={selectedElementIds.has(el.id)} 
+                                                onMouseDown={handleMouseDown} 
+                                                onDelete={(id: string) => setStageElements((p: any) => p.filter((x: any) => x.id !== id))} 
+                                                onUpdate={onUpdateElement} 
+                                                onOpenEdit={(id: string) => { 
+                                                    const element = stageElements.find((x: any) => x.id === id); 
+                                                    setEditText(element?.label || ''); 
+                                                    setEditingElementId(id); 
+                                                }} 
+                                                musicianGroups={musicianGroups} 
+                                                iemMixes={iemMixes} 
+                                                is3dView={is3dView} 
+                                            />
+                                        ))}
+                                    </div>
+                                    <div className="bg-yellow-400 text-yellow-900 font-black text-center py-2 text-[10px] uppercase tracking-[0.2em] border-t-2 border-yellow-600 shadow-lg">Front of House</div>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </CollapsibleContent>
+            </Card>
+            <Dialog open={editingElementId !== null} onOpenChange={o => !o && setEditingElementId(null)}>
+              <DialogContent className="shadow-2xl border-2 max-w-sm">
+                <DialogHeader><DialogTitle className="font-black">MODIFICHE ELEMENTO</DialogTitle></DialogHeader>
+                <div className="py-6 space-y-4">
+                    <Label className="text-[10px] uppercase font-black text-muted-foreground">Etichetta Visibile</Label>
+                    <Input 
+                        className="h-11 font-bold"
+                        value={editText} 
+                        onChange={e => setEditText(e.target.value)} 
+                        onKeyDown={e => e.key === 'Enter' && (onUpdateElement(editingElementId!, { label: editText }), setEditingElementId(null))} 
+                        autoFocus
+                    />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setEditingElementId(null)} className="font-bold">Annulla</Button>
+                    <Button onClick={() => { onUpdateElement(editingElementId!, { label: editText }); setEditingElementId(null); }} className="font-black shadow-sm px-8">SALVA</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+        </Collapsible>
+    );
+}

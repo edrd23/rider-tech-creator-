@@ -1,0 +1,260 @@
+
+{
+  "entities": {
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a project containing show information, input lists, IEM routing, and stage plot data.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the project." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Project)" },
+        "showInfo": { "type": "object", "description": "Information about the show." },
+        "inputs": {
+          "type": "array",
+          "description": "List of input channels.",
+          "items": { "$ref": "#/backend/entities/Input" }
+        },
+        "musicianGroups": {
+          "type": "array",
+          "description": "List of musicians.",
+          "items": { "$ref": "#/backend/entities/Musician" }
+        },
+        "stageElements": { 
+          "type": "array", 
+          "description": "List of stage elements.", 
+          "items": { "$ref": "#/backend/entities/StageElement" } 
+        },
+        "stageSettings": { "type": "object", "description": "Settings for the stage plot." },
+        "collaborators": {
+          "type": "array",
+          "description": "List of collaborators on the project.",
+          "items": { "$ref": "#/backend/entities/Collaborator" }
+        },
+        "logistics": { "$ref": "#/backend/entities/Logistics" },
+        "history": {
+          "type": "array",
+          "description": "A log of activities performed on the project.",
+          "items": { "$ref": "#/backend/entities/ActivityLog" }
+        }
+      },
+      "required": ["id", "userId", "showInfo", "inputs", "musicianGroups", "stageElements", "stageSettings"]
+    },
+    "Input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Input",
+      "type": "object",
+      "description": "Represents an input channel with its properties and IEM routing.",
+      "properties": {
+        "id": { "type": "number", "description": "Unique identifier for the input." },
+        "channel": { "type": "number", "description": "Channel number of the input." },
+        "name": { "type": "string", "description": "Name of the input (e.g., Kick In, Lead Vocal)." },
+        "mic": { "type": "string", "description": "Microphone used for the input." },
+        "type": { "type": "string", "enum": ["mono", "stereo"] },
+        "iemRouting": { "type": "array", "items": { "type": "number" } },
+        "color": { "type": ["string", "null"], "description": "Hex color code for the input." },
+        "groupId": { "type": ["string", "null"], "description": "ID of the MusicianGroup this input belongs to." },
+        "patch": { "type": ["string", "null"] },
+        "inputNote": { "type": ["string", "null"] },
+        "directOut": { "type": ["string", "null"] },
+        "standType": { "type": ["string", "null"], "enum": ["Asta Dritta", "Asta Boom", "Asta Nana", "Asta da Tavolo", "Clip", null] }
+      },
+      "required": ["id", "channel", "name", "mic", "type", "iemRouting"]
+    },
+    "Musician": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Musician",
+      "type": "object",
+      "description": "Represents a musician with their instrument and IEM mix.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the musician." },
+        "name": { "type": "string", "description": "Name of the musician." },
+        "instrument": { "type": "string", "description": "Instrument played by the musician." },
+        "iemMixId": { "type": ["number", "null"], "description": "ID of the IEM mix associated with this musician." },
+        "color": { "type": ["string", "null"], "description": "Hex color code for the group." },
+        "photoUrl": { "type": ["string", "null"], "description": "URL of the musician's photo." }
+      },
+      "required": ["id", "name", "instrument", "iemMixId"]
+    },
+    "StageElement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stage Element",
+      "type": "object",
+      "description": "Represents an element on the stage plot, like an instrument or piece of equipment.",
+      "properties": {
+        "id": { "type": "string" },
+        "symbol": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "label": { "type": ["string", "null"] },
+        "color": { "type": ["string", "null"] },
+        "isSmall": { "type": ["boolean", "null"] },
+        "type": { "type": "string", "enum": ["instrument", "musician", "static", "group"] },
+        "musicianId": { "type": ["string", "null"] },
+        "groupId": { "type": ["string", "null"] }
+      },
+      "required": ["id", "symbol", "x", "y", "width", "height", "type"]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the user." },
+        "email": { "type": "string", "description": "Email address of the user.", "format": "email" },
+        "name": { "type": "string", "description": "Full name of the user." },
+        "customInstruments": {
+          "type": "array",
+          "description": "A list of custom instruments saved by the user globally.",
+          "items": { "$ref": "#/backend/entities/CustomInstrument" }
+        }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "CustomInstrument": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Custom Instrument",
+      "type": "object",
+      "description": "Represents a custom instrument preset saved by the user.",
+      "properties": {
+        "name": { "type": "string" },
+        "mic": { "type": "string" }
+      },
+      "required": ["name", "mic"]
+    },
+    "Collaborator": {
+      "title": "Collaborator",
+      "description": "Represents a collaborator on a project.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["editor", "viewer"] },
+        "status": { "type": "string", "enum": ["pending", "active"] },
+        "uid": { "type": ["string", "null"] }
+      },
+      "required": ["email", "role", "status"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Represents an invitation for a user to collaborate on projects.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["editor", "viewer"] },
+        "status": { "type": "string", "enum": ["pending", "accepted"] },
+        "invitedBy": { "type": "string", "description": "UID of the user who sent the invitation." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "role", "status", "invitedBy", "createdAt"]
+    },
+    "Travel": {
+      "title": "Travel",
+      "description": "Represents travel arrangements for a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["Plane", "Train", "Car", "Bus"] },
+        "departure": { "type": "string" },
+        "arrival": { "type": "string" },
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "details": { "type": "string" },
+        "musicianIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "type", "from", "to"]
+    },
+    "Hotel": {
+      "title": "Hotel",
+      "description": "Represents hotel accommodation for a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "checkIn": { "type": "string" },
+        "checkOut": { "type": "string" },
+        "notes": { "type": "string" },
+        "musicianIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name"]
+    },
+    "Rehearsal": {
+      "title": "Rehearsal",
+      "description": "Represents a rehearsal schedule for a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "location": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "date", "startTime", "endTime", "location"]
+    },
+    "ActivityLog": {
+        "title": "Activity Log",
+        "description": "Represents a single entry in the project's history.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" },
+            "user": { "type": "string" },
+            "action": { "type": "string" }
+        },
+        "required": ["id", "timestamp", "user", "action"]
+    },
+    "Logistics": {
+      "title": "Logistics",
+      "description": "Container for all logistical information.",
+      "type": "object",
+      "properties": {
+        "travels": { "type": "array", "items": { "$ref": "#/backend/entities/Travel" } },
+        "hotels": { "type": "array", "items": { "$ref": "#/backend/entities/Hotel" } },
+        "rehearsals": { "type": "array", "items": { "$ref": "#/backend/entities/Rehearsal" } }
+      }
+    }
+  },
+  "auth": { "providers": ["google.com", "password", "phone"] },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "Stores user profile information. Accessed only by the user themselves.",
+          "params": [{ "name": "userId", "description": "The unique identifier of the user." }]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": { "$ref": "#/backend/entities/Project" },
+          "description": "Stores project data owned by a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            { "name": "userId", "description": "The unique identifier of the user." },
+            { "name": "projectId", "description": "The unique identifier of the project." }
+          ]
+        }
+      },
+      {
+        "path": "/invitations/{invitationId}",
+        "definition": {
+          "entityName": "Invitation",
+          "schema": { "$ref": "#/backend/entities/Invitation" },
+          "description": "Stores invitations for users to collaborate. Can be read by the invited user.",
+          "params": [{ "name": "invitationId", "description": "The unique ID of the invitation." }]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support QAPs (Queries are not filters), and provide clarity for security rules. We use path-based ownership for `Projects`. This structure avoids the need for complex `get()` calls in security rules by leveraging the hierarchical structure to determine access.\n\n*   **Authorization Independence:** Access control is enforced by the document path itself. Projects are nested under /users/{userId}/projects/{projectId}, ensuring that only the authenticated user (`request.auth.uid === userId`) can access projects.\n*   **QAPs (Queries are not filters):** The structure facilitates secure `list` operations because we segregate the projects under each user. Listing projects under a user requires only checking that the `userId` matches the authenticated user's ID, not filtering based on data within the documents."
+  }
+}
+
+    

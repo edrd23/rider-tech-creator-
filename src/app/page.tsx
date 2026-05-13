@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import dynamic from 'next/dynamic';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { motion } from 'framer-motion';
 
 const RiderQuickView = dynamic(() => import('@/components/RiderQuickView'), {
     ssr: false,
@@ -277,16 +278,24 @@ const DashboardPage = () => {
                                 </div>
                             ) : user ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                                    {dashboardProjects.map(p => (
-                                        <ProjectCard
+                                    {dashboardProjects.map((p, index) => (
+                                        <motion.div
                                             key={p.id}
-                                            {...p}
-                                            onContinue={() => router.push(`/project/${p.id}`)}
-                                            onView={() => handleViewProject(p.id)}
-                                            onDelete={() => deleteProject(p.id)}
-                                            onRename={renameProject}
-                                            onDuplicate={() => duplicateProject(p.id)}
-                                        />
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: index * 0.1, duration: 0.5, ease: "easeOut" }}
+                                            whileHover={{ y: -6, scale: 1.02 }}
+                                            className="h-full"
+                                        >
+                                            <ProjectCard
+                                                {...p}
+                                                onContinue={() => router.push(`/project/${p.id}`)}
+                                                onView={() => handleViewProject(p.id)}
+                                                onDelete={() => deleteProject(p.id)}
+                                                onRename={renameProject}
+                                                onDuplicate={() => duplicateProject(p.id)}
+                                            />
+                                        </motion.div>
                                     ))}
                                     {dashboardProjects.length === 0 && (
                                         <div className="col-span-full py-20 text-center border-4 border-dashed border-border rounded-3xl bg-muted/10">

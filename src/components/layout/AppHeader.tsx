@@ -161,25 +161,27 @@ export const AppHeader = ({ onCreateNew }: { onCreateNew?: () => void }) => {
     };
 
     return (
-        <header className="fixed top-0 left-0 right-0 h-24 bg-card/90 backdrop-blur-sm flex items-center justify-between px-8 border-b border-border z-50 transition-all duration-300">
+        <header className="fixed top-0 left-0 right-0 h-24 bg-background/80 backdrop-blur-xl flex items-center justify-between px-8 border-b border-border/50 z-50 transition-all duration-300 shadow-sm">
             <div className="flex items-center gap-4">
                 <Button variant="ghost" className="p-0 h-auto hover:bg-transparent transition-transform hover:scale-105 active:scale-95 overflow-visible" onClick={() => router.push('/')} title="Torna alla Dashboard">
-                    <Logo className="h-48 w-48" />
+                    <Logo className="h-48 w-48 drop-shadow-lg" />
                 </Button>
                 <div className="hidden sm:block">
-                    <h1 className="text-2xl font-black text-white leading-none tracking-tighter uppercase">RIDER TECH CREATOR</h1>
+                    <h1 className="text-2xl font-black text-foreground leading-none tracking-tighter uppercase drop-shadow-sm">RIDER TECH CREATOR</h1>
                 </div>
             </div>
             <nav className="hidden lg:flex items-center gap-10">
                 {navLinks.map(link => (
-                    <a key={link.href} href={link.href} className={cn("text-sm font-bold uppercase tracking-wider transition-colors pb-1", pathname === link.href ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground hover:text-foreground')}>
+                    <a key={link.href} href={link.href} className={cn("text-sm font-bold uppercase tracking-wider transition-all duration-300 pb-1 relative group", pathname === link.href ? 'text-primary' : 'text-muted-foreground hover:text-foreground')}>
                         {link.label}
+                        <span className={cn("absolute bottom-0 left-0 w-full h-0.5 bg-primary transition-transform duration-300 origin-left", pathname === link.href ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
                     </a>
                 ))}
             </nav>
             <div className="flex items-center gap-4">
-                <Button onClick={onCreateNew || (() => router.push('/'))} className='font-bold shadow-md h-10 px-6'>
-                    <Plus className="mr-2 h-4 w-4" /> Nuovo Rider
+                <Button onClick={onCreateNew || (() => router.push('/'))} className='font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all h-10 px-6 relative overflow-hidden group'>
+                    <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+                    <Plus className="mr-2 h-4 w-4 relative z-10" /> <span className="relative z-10">Nuovo Rider</span>
                 </Button>
                 <ThemeToggle />
                 {user ? (

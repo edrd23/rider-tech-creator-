@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useUser, useFirestore, useCollection } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { ProjectVersion, Project } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -40,11 +40,11 @@ export function VersionHistory({ projectId, onRestore }: VersionHistoryProps) {
     const [isOpen, setIsOpen] = React.useState(false);
     const [versionToRestore, setVersionToRestore] = React.useState<ProjectVersion | null>(null);
 
-    const versionsColRef = React.useMemo(() => 
+    const versionsColRef = useMemoFirebase(() => 
         user && firestore ? collection(firestore, `users/${user.uid}/projects/${projectId}/versions`) : null
     , [user, firestore, projectId]);
 
-    const versionsQuery = React.useMemo(() => 
+    const versionsQuery = useMemoFirebase(() => 
         versionsColRef ? query(versionsColRef, orderBy('timestamp', 'desc'), limit(50)) : null
     , [versionsColRef]);
 

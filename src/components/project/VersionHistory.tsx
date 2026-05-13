@@ -101,11 +101,33 @@ export function VersionHistory({ projectId, onRestore }: VersionHistoryProps) {
                                                 <div className="flex flex-col gap-1">
                                                     <p className="text-[10px] font-bold text-muted-foreground flex items-center gap-1 uppercase tracking-wider">
                                                         <Clock className="h-3 w-3" />
-                                                        {format(v.timestamp instanceof Date ? v.timestamp : v.timestamp.toDate(), "d MMM yyyy", { locale: it })}
+                                                        {(() => {
+                                                            try {
+                                                                if (!v.timestamp) return "Data Sconosciuta";
+                                                                const date = v.timestamp instanceof Date ? v.timestamp : 
+                                                                             typeof v.timestamp.toDate === 'function' ? v.timestamp.toDate() :
+                                                                             v.timestamp.seconds ? new Date(v.timestamp.seconds * 1000) : 
+                                                                             new Date(v.timestamp);
+                                                                return isNaN(date.getTime()) ? "Data Sconosciuta" : format(date, "d MMM yyyy", { locale: it });
+                                                            } catch (e) {
+                                                                return "Data Sconosciuta";
+                                                            }
+                                                        })()}
                                                     </p>
                                                     <p className="text-[10px] font-bold text-primary/60 flex items-center gap-1 uppercase tracking-wider">
                                                         <RotateCcw className="h-3 w-3" />
-                                                        {format(v.timestamp instanceof Date ? v.timestamp : v.timestamp.toDate(), "HH:mm", { locale: it })}
+                                                        {(() => {
+                                                            try {
+                                                                if (!v.timestamp) return "--:--";
+                                                                const date = v.timestamp instanceof Date ? v.timestamp : 
+                                                                             typeof v.timestamp.toDate === 'function' ? v.timestamp.toDate() :
+                                                                             v.timestamp.seconds ? new Date(v.timestamp.seconds * 1000) : 
+                                                                             new Date(v.timestamp);
+                                                                return isNaN(date.getTime()) ? "--:--" : format(date, "HH:mm", { locale: it });
+                                                            } catch (e) {
+                                                                return "--:--";
+                                                            }
+                                                        })()}
                                                     </p>
                                                 </div>
                                             </div>

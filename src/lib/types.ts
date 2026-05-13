@@ -171,6 +171,22 @@ export type UserDocument = {
     customInstruments?: CustomInstrument[];
 };
 
+export type ProjectVersion = {
+    id: string;
+    projectId: string;
+    name: string;
+    timestamp: { seconds: number; nanoseconds: number } | Date;
+    data: {
+        showInfo: ShowInfo;
+        inputs: InputChannel[];
+        musicianGroups: MusicianGroup[];
+        stageElements: StageElement[];
+        stageSettings: StageSettings;
+        logistics?: Logistics;
+    };
+    createdBy: string;
+};
+
 export type StageSettings = {
   width: number;
   depth: number;

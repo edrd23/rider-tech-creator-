@@ -12,7 +12,7 @@ import InputListSection from '@/components/tech-sheet/InputListSection';
 import StagePlotSection from '@/components/tech-sheet/StagePlotSection';
 import LogisticsSection from '@/components/tech-sheet/LogisticsSection';
 import { Button } from '@/components/ui/button';
-import { Save, Menu, Info, UsersRound, SlidersHorizontal, ListMusic, Move, Route, Loader2, Copy } from 'lucide-react';
+import { Save, Menu, Info, UsersRound, SlidersHorizontal, ListMusic, Move, Route, Loader2, Copy, History } from 'lucide-react';
 import { exportToPdf } from '@/lib/pdf-export';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -26,6 +26,9 @@ import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ProjectSidebar } from '@/components/project/ProjectSidebar';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { VersionHistory } from '@/components/project/VersionHistory';
+import { Input } from '@/components/ui/input';
+import { ProjectVersion } from '@/lib/types';
 
 const QUICK_ADD_OPTIONS = [
     { 
@@ -157,6 +160,8 @@ export default function ProjectPage() {
   const [pdfExportSections, setPdfExportSections] = React.useState<string[]>(sections.map(s => s.id));
   const [isPdfDialogOpen, setIsPdfDialogOpen] = React.useState(false);
   const [draggedSectionId, setDraggedSectionId] = React.useState<string | null>(null);
+  const [isVersionDialogOpen, setIsVersionDialogOpen] = React.useState(false);
+  const [newVersionName, setNewVersionName] = React.useState('');
 
   const projectDocRef = useMemoFirebase(() => user && projectId && firestore ? doc(firestore, `users/${user.uid}/projects/${projectId}`) : null, [user, firestore, projectId]);
   const { data: projectData, isLoading: isProjectLoading } = useDoc<Project>(projectDocRef);
@@ -195,19 +200,72 @@ export default function ProjectPage() {
       });
   }, [renumberChannels]);
 
-  const saveCurrentProject = React.useCallback(async (quiet = false): Promise<boolean> => {
-    if (!user || !projectDocRef) return false;
+  const saveCurrentProject = React.useCallback(async (quiet = false, isVersion = false, versionName = ''): Promise<boolean> => {
+    if (!user || !projectDocRef || !firestore) return false;
     setIsSaving(true);
-    const newActivity: ActivityLog = { id: Date.now().toString(), timestamp: new Date(), user: user.displayName || user.email || 'Utente', action: 'ha aggiornato il progetto' };
-    const currentProjectData = { showInfo, inputs, musicianGroups, stageElements, stageSettings: { ...stageSettings, isLocked: isStageLocked }, logistics, history: arrayUnion(newActivity) };
     
+    const timestamp = new Date();
+    const newActivity: ActivityLog = { 
+      id: Date.now().toString(), 
+      timestamp, 
+      user: user.displayName || user.email || 'Utente', 
+      action: isVersion ? `ha creato la versione: ${versionName}` : 'ha aggiornato il progetto' 
+    };
+
+    const currentProjectData = { 
+      showInfo, 
+      inputs, 
+      musicianGroups, 
+      stageElements, 
+      stageSettings: { ...stageSettings, isLocked: isStageLocked }, 
+      logistics, 
+      history: arrayUnion(newActivity) 
+    };
+    
+    // Save main document
     updateDocumentNonBlocking(projectDocRef, currentProjectData);
+
+    // Save version if requested
+    if (isVersion) {
+      const versionsColRef = collection(firestore, `users/${user.uid}/projects/${projectId}/versions`);
+      const versionDocRef = doc(versionsColRef);
+      const versionData: ProjectVersion = {
+        id: versionDocRef.id,
+        projectId,
+        name: versionName || `Versione ${new Date().toLocaleString()}`,
+        timestamp,
+        data: {
+          showInfo,
+          inputs,
+          musicianGroups,
+          stageElements,
+          stageSettings: { ...stageSettings, isLocked: isStageLocked },
+          logistics
+        },
+        createdBy: user.uid
+      };
+      updateDocumentNonBlocking(versionDocRef, versionData);
+    }
+
     setIsDirty(false);
     setIsSaving(false);
-    if (!quiet) toast({ title: 'Progetto Salvato!' });
+    if (!quiet) toast({ title: isVersion ? 'Versione Salvata!' : 'Progetto Salvato!' });
     
     return true;
-  }, [user, projectDocRef, showInfo, inputs, musicianGroups, stageElements, stageSettings, isStageLocked, logistics, toast]);
+  }, [user, projectDocRef, firestore, projectId, showInfo, inputs, musicianGroups, stageElements, stageSettings, isStageLocked, logistics, toast]);
+
+  const handleRestoreVersion = React.useCallback((version: ProjectVersion) => {
+    const d = version.data;
+    setShowInfo(d.showInfo);
+    setInputs(d.inputs);
+    setMusicianGroups(d.musicianGroups);
+    setStageElements(d.stageElements);
+    setStageSettings(d.stageSettings);
+    setLogistics(d.logistics);
+    setIsStageLocked(d.stageSettings.isLocked);
+    setIsDirty(true);
+    toast({ title: 'Versione ripristinata!', description: `Caricata: ${version.name}` });
+  }, [toast]);
 
   const handleSaveFavorite = React.useCallback((input: InputChannel) => {
     if (!user || !userDocRef || !userData) return;
@@ -324,6 +382,45 @@ export default function ProjectPage() {
           >
             {isSaving ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />} SALVA RIDER
           </Button>
+          
+          <Dialog open={isVersionDialogOpen} onOpenChange={setIsVersionDialogOpen}>
+            <DialogTrigger asChild>
+                <Button size="lg" variant="outline" className='font-bold shadow-sm h-11'>
+                    <History className="mr-2 h-5 w-5" /> SALVA VERSIONE
+                </Button>
+            </DialogTrigger>
+            <DialogContent className='shadow-2xl border-2'>
+                <DialogHeader>
+                    <DialogTitle className="text-xl font-black">SALVA NUOVA VERSIONE</DialogTitle>
+                    <DialogDescription className="font-bold">Dai un nome a questa versione per ritrovarla facilmente in futuro.</DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    <Input 
+                        placeholder="Es: Versione Finale, Mix A, Backup Pre-Show..." 
+                        value={newVersionName}
+                        onChange={(e) => setNewVersionName(e.target.value)}
+                        className="h-12 font-bold text-lg"
+                    />
+                </div>
+                <DialogFooter>
+                    <Button variant="ghost" onClick={() => setIsVersionDialogOpen(false)} className="font-bold">Annulla</Button>
+                    <Button 
+                        onClick={() => {
+                            saveCurrentProject(false, true, newVersionName);
+                            setIsVersionDialogOpen(false);
+                            setNewVersionName('');
+                        }} 
+                        className='font-black shadow-lg px-8'
+                        disabled={!newVersionName.trim()}
+                    >
+                        CONFERMA SALVATAGGIO
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <VersionHistory projectId={projectId} onRestore={handleRestoreVersion} />
+
           <Dialog open={isPdfDialogOpen} onOpenChange={setIsPdfDialogOpen}>
             <DialogTrigger asChild><Button size="lg" variant="outline" className='font-bold shadow-sm h-11'><Copy className="mr-2 h-5 w-5" /> ESPORTA PDF</Button></DialogTrigger>
             <DialogContent className='shadow-2xl border-2'>

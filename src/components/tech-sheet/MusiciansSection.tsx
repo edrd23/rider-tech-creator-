@@ -96,7 +96,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
             color: editingGroup?.color || null 
         };
         setShowInfo(prev => ({ ...prev, iemMixes: [...prev.iemMixes, newMix] }));
-        setEditingGroup(g => g ? ({ ...g, iemMixId: nextId, iemMixName: newMix.name, iemMixType: 'mono', iemMixOutputType: 'IEM' }) : null);
+        setEditingGroup((g: any) => g ? ({ ...g, iemMixId: nextId, iemMixName: newMix.name, iemMixType: 'mono', iemMixOutputType: 'IEM' }) : null);
     };
 
     const handleSave = () => {
@@ -248,18 +248,18 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
                                 <div className="flex-grow space-y-3">
                                     <div className='space-y-1.5'>
                                         <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Nome Musicista</Label>
-                                        <Input placeholder="Mario Rossi" value={editingGroup.name || ''} onChange={e => setEditingGroup(g => ({...g, name: e.target.value}))}/>
+                                        <Input placeholder="Mario Rossi" value={editingGroup.name || ''} onChange={e => setEditingGroup((g: any) => ({...g, name: e.target.value}))}/>
                                     </div>
                                     <div className='space-y-1.5'>
                                         <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Strumento Principale</Label>
-                                        <Input placeholder="Chitarra, Voce..." value={editingGroup.instrument || ''} onChange={e => setEditingGroup(g => ({...g, instrument: e.target.value}))} />
+                                        <Input placeholder="Chitarra, Voce..." value={editingGroup.instrument || ''} onChange={e => setEditingGroup((g: any) => ({...g, instrument: e.target.value}))} />
                                     </div>
                                 </div>
                                 <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={e => {
                                     const file = e.target.files?.[0]; 
                                     if (file) { 
                                         const reader = new FileReader(); 
-                                        reader.onloadend = () => setEditingGroup(g => ({ ...g, photoUrl: reader.result as string })); 
+                                        reader.onloadend = () => setEditingGroup((g: any) => ({ ...g, photoUrl: reader.result as string })); 
                                         reader.readAsDataURL(file); 
                                     }
                                 }} />
@@ -277,7 +277,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
                                             onValueChange={v => {
                                                 const mid = v === 'none' ? null : Number(v);
                                                 const m = showInfo.iemMixes.find(x => x.id === mid);
-                                                setEditingGroup(g => ({ 
+                                                setEditingGroup((g: any) => ({ 
                                                     ...g, 
                                                     iemMixId: mid, 
                                                     iemMixName: m?.name || '', 
@@ -298,7 +298,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
                                     {editingGroup.iemMixId && (
                                         <div className="space-y-1.5">
                                             <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Nome Mix</Label>
-                                            <Input className="h-10" value={editingGroup.iemMixName || ''} onChange={e => setEditingGroup(g => ({ ...g, iemMixName: e.target.value }))} />
+                                            <Input className="h-10" value={editingGroup.iemMixName || ''} onChange={e => setEditingGroup((g: any) => ({ ...g, iemMixName: e.target.value }))} />
                                         </div>
                                     )}
                                 </div>
@@ -309,7 +309,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
                                             <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Uscita</Label>
                                             <RadioGroup 
                                                 value={editingGroup.iemMixOutputType} 
-                                                onValueChange={v => setEditingGroup(g => ({ ...g, iemMixOutputType: v as any }))} 
+                                                onValueChange={v => setEditingGroup((g: any) => ({ ...g, iemMixOutputType: v as any }))} 
                                                 className="flex bg-muted p-1 rounded-lg"
                                             >
                                                 <RadioGroupItem value="IEM" id="mi" className="hidden"/>
@@ -322,7 +322,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
                                             <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Configurazione</Label>
                                             <RadioGroup 
                                                 value={editingGroup.iemMixType} 
-                                                onValueChange={v => setEditingGroup(g => ({ ...g, iemMixType: v as any }))} 
+                                                onValueChange={v => setEditingGroup((g: any) => ({ ...g, iemMixType: v as any }))} 
                                                 className="flex bg-muted p-1 rounded-lg"
                                             >
                                                 <RadioGroupItem value="mono" id="mm" className="hidden"/>
@@ -337,7 +337,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
 
                             <div className='space-y-3 pt-4 border-t'>
                                 <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Colore Identificativo</Label>
-                                <ColorPalettePopover onColorChange={c => setEditingGroup(g => ({ ...g, color: c }))}>
+                                <ColorPalettePopover onColorChange={c => setEditingGroup((g: any) => ({ ...g, color: c }))}>
                                     <Button 
                                         variant="outline" 
                                         className="w-full h-11 justify-start gap-3 px-4" 

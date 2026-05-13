@@ -126,7 +126,6 @@ const DashboardPage = () => {
             musicianGroups: [],
             stageElements: [],
             stageSettings: { width: 10, depth: 8, scale: 60, isLocked: false },
-            customInstruments: [],
             logistics: {
                 travels: [],
                 hotels: [],

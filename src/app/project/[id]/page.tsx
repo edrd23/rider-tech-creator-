@@ -281,7 +281,7 @@ export default function ProjectPage() {
     'musicians': <MusiciansSection inputs={inputs} musicianGroups={musicianGroups} setMusicianGroups={setMusicianGroups} setInputs={setInputs} setStageElements={setStageElements} showInfo={showInfo} setShowInfo={setShowInfo} />,
     'mix-config': <MixConfigSection showInfo={showInfo} setShowInfo={setShowInfo} musicianGroups={musicianGroups} setMusicianGroups={setMusicianGroups} setInputs={setInputs} />,
     'input-list': <InputListSection inputs={inputs} setInputs={setInputs} onUpdateInput={handleUpdateInput} renumberChannels={renumberChannels} quickAddOptions={QUICK_ADD_OPTIONS} iemMixes={showInfo.iemMixes} musicianGroups={musicianGroups} customInstruments={userData?.customInstruments || []} selectedInputIds={selectedInputIds} setSelectedInputIds={setSelectedInputIds} setStageElements={setStageElements} onSaveFavorite={handleSaveFavorite} onDeleteFavorite={handleDeleteFavorite} />,
-    'stage-plot': <StagePlotSection stageElements={stageElements} setStageElements={setStageElements} stageSettings={stageSettings} setStageSettings={setStageSettings} inputs={inputs} onUpdateElement={(id, data) => setStageElements(p => p.map(el => el.id === id ? {...el, ...data} : el))} selectedElementIds={selectedElementIds} setSelectedElementIds={setSelectedElementIds} musicianGroups={musicianGroups} iemMixes={showInfo.iemMixes} isStageLocked={isStageLocked} setIsStageLocked={setIsStageLocked} isSidebarCollapsed={isSidebarCollapsed} />,
+    'stage-plot': <StagePlotSection stageElements={stageElements} setStageElements={setStageElements} stageSettings={stageSettings} setStageSettings={setStageSettings} inputs={inputs} onUpdateElement={(id: string, data: Partial<StageElement>) => setStageElements(p => p.map(el => el.id === id ? {...el, ...data} : el))} selectedElementIds={selectedElementIds} setSelectedElementIds={setSelectedElementIds} musicianGroups={musicianGroups} iemMixes={showInfo.iemMixes} isStageLocked={isStageLocked} setIsStageLocked={setIsStageLocked} isSidebarCollapsed={isSidebarCollapsed} />,
     'logistics': <LogisticsSection logistics={logistics} setLogistics={setLogistics} musicianGroups={musicianGroups} contacts={showInfo.contacts || []} />,
   };
 
@@ -351,7 +351,7 @@ export default function ProjectPage() {
       <main className={cn("pt-32 p-8 transition-all duration-300", isSidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[250px]")}>
         <div className="max-w-5xl mx-auto space-y-10">
             {sections.map(({ id }) => (
-                <SectionShell key={id} id={id} onDragStart={handleSectionDragStart} onDrop={handleSectionDrop} onDragOver={handleSectionDragOver} isDragOver={draggedSectionId === id}>
+                <SectionShell key={id} id={id} onDragStart={(e) => handleSectionDragStart(e, id)} onDrop={(e) => handleSectionDrop(e, id)} onDragOver={(e) => handleSectionDragOver(e, id)} isDragOver={draggedSectionId === id}>
                     {sectionMap[id as keyof typeof sectionMap]}
                 </SectionShell>
             ))}

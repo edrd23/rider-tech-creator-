@@ -113,7 +113,7 @@ const MicCombobox = ({ value, onUpdate }: any) => {
     );
 };
 
-const InputRow = React.memo(({ input, musicianGroups, iemMixes, onUpdate, onRemove, onDragStart, onDragOverItem, isDragOver, isSelected, onSelect, onSaveFavorite }: any) => {
+const InputRow = React.memo(({ input, musicianGroups, iemMixes, onUpdate, onRemove, onDragStart, onDragOverItem, isDragOver, isSelected, onSelect, onSaveFavorite }: { input: InputChannel, musicianGroups: MusicianGroup[], iemMixes: IEMMix[], onUpdate: any, onRemove: any, onDragStart: any, onDragOverItem: any, isDragOver: boolean, isSelected: boolean, onSelect: any, onSaveFavorite: any }) => {
   return (
     <div 
         className={cn(

@@ -56,6 +56,19 @@ export type MusicianGroup = {
   photoUrl?: string | null;
 };
 
+export type LegendItem = {
+  category: string;
+  symbol: string;
+  label: string;
+  size: { width: number; height: number };
+  type: 'instrument' | 'musician' | 'static' | 'group';
+  color: string | null;
+  isSmall?: boolean | null;
+  isGroup: boolean;
+  groupKeywords?: string[] | null;
+  musicianId?: string | null;
+};
+
 export type StageElement = {
   id: string;
   symbol: string;

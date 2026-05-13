@@ -6,7 +6,7 @@ import { useUser, useFirestore, useDoc, useMemoFirebase, FirestorePermissionErro
 import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, AlertCircle, Loader2, LogIn } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Loader2, LogIn, UserCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { AppHeader } from '@/components/layout/AppHeader';
 import type { Invitation } from '@/lib/types';

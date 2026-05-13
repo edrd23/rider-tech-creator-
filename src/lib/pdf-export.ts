@@ -1,6 +1,6 @@
 'use client';
 
-import type { StageElement, ShowInfo, InputChannel, StageSettings, MusicianGroup, Logistics, Contact } from './types';
+import type { StageElement, ShowInfo, InputChannel, StageSettings, MusicianGroup, Logistics } from './types';
 import { format } from 'date-fns';
 import { Timestamp } from 'firebase/firestore';
 import jsPDF from 'jspdf';
@@ -26,20 +26,26 @@ interface ColorPalette {
   foregroundColor: string;
   primaryForegroundColor: string;
   backgroundColor: string;
+  accentColor: string;
+  mutedColor: string;
 }
 
 const lightThemeColors: ColorPalette = {
-    primaryColor: '#2563EB', // blue-600
-    foregroundColor: '#111827', // gray-900
+    primaryColor: '#000000',
+    foregroundColor: '#111827',
     primaryForegroundColor: '#FFFFFF',
     backgroundColor: '#FFFFFF',
+    accentColor: '#2563EB',
+    mutedColor: '#F3F4F6',
 };
 
 const darkThemeColors: ColorPalette = {
-    primaryColor: '#3B82F6', // blue-500
-    foregroundColor: '#F9FAFB', // gray-50
-    primaryForegroundColor: '#FFFFFF',
+    primaryColor: '#FFFFFF',
+    foregroundColor: '#F9FAFB',
+    primaryForegroundColor: '#000000',
     backgroundColor: '#0B0E14',
+    accentColor: '#3B82F6',
+    mutedColor: '#1F2937',
 };
 
 export async function exportToPdf(data: ExportData) {
@@ -57,23 +63,48 @@ export async function exportToPdf(data: ExportData) {
   
   const colors = theme === 'dark' ? darkThemeColors : lightThemeColors;
 
+  const addHeader = (pageNumber: number) => {
+    doc.setFillColor(colors.primaryColor);
+    doc.rect(0, 0, pageWidth, 50, 'F');
+    
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(colors.primaryForegroundColor);
+    doc.text('RIDER TECH CREATOR', margin, 30);
+    
+    doc.setFont('helvetica', 'normal');
+    doc.text(showInfo.artistName?.toUpperCase() || 'TECH RIDER', pageWidth - margin, 30, { align: 'right' });
+  };
+
+  const addFooter = (pageNumber: number, totalPages: number) => {
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(colors.foregroundColor);
+    doc.text(`Pagina ${pageNumber} di ${totalPages}`, pageWidth / 2, pageHeight - 20, { align: 'center' });
+    doc.text('Generato con Rider Tech Creator', margin, pageHeight - 20);
+    const now = format(new Date(), 'dd/MM/yyyy HH:mm');
+    doc.text(now, pageWidth - margin, pageHeight - 20, { align: 'right' });
+  };
+
   const addPageBackground = () => {
     doc.setFillColor(colors.backgroundColor);
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
   };
 
-  addPageBackground();
-  let yPos = margin;
-
-  const checkNewPage = (neededHeight: number) => {
-    if (yPos + neededHeight > pageHeight - margin) {
-        doc.addPage();
-        addPageBackground();
-        yPos = margin;
-        return true;
-    }
-    return false;
+  // Helper for consistent headers
+  const addSectionHeader = (title: string, y: number) => {
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(colors.accentColor);
+    doc.text(title.toUpperCase(), margin, y);
+    doc.setDrawColor(colors.accentColor);
+    doc.setLineWidth(2);
+    doc.line(margin, y + 5, margin + 50, y + 5);
+    return y + 30;
   };
+
+  addPageBackground();
+  let yPos = 80;
 
   const getValidDate = (date: ShowInfo['showDate']): Date | null => {
     if (!date) return null;
@@ -99,273 +130,210 @@ export async function exportToPdf(data: ExportData) {
         .join(', ');
   };
 
-  // Iterate through sections in the order they appear in the UI
+  // Pre-process for totals
+  const totalPagesEstimate = sections.length; // rough estimate
+
   for (const sectionId of orderedSections) {
-    // Only export if selected in the PDF dialog
     if (!sections.includes(sectionId)) continue;
 
     switch (sectionId) {
       case 'show-info':
-        // Band Logo with aspect ratio preservation
+        // Cover-like info
         if (showInfo.logoUrl) {
           try {
             const imgProps = doc.getImageProperties(showInfo.logoUrl);
-            const maxWidth = 120;
+            const maxWidth = 180;
             const logoHeight = (imgProps.height * maxWidth) / imgProps.width;
-            
-            doc.addImage(showInfo.logoUrl, 'PNG', margin, yPos, maxWidth, logoHeight);
-            yPos += logoHeight + 20;
+            doc.addImage(showInfo.logoUrl, 'PNG', (pageWidth - maxWidth) / 2, yPos, maxWidth, logoHeight);
+            yPos += logoHeight + 40;
           } catch (e) {
-            console.error("Logo PDF Error:", e);
             yPos += 20;
           }
         }
 
-        doc.setFontSize(24);
+        doc.setFontSize(32);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(colors.primaryColor);
-        doc.text(showInfo.artistName || 'Nuovo Rider', margin, yPos + 20);
-        yPos += 45;
+        doc.text(showInfo.artistName || 'Nuovo Rider', pageWidth / 2, yPos, { align: 'center' });
+        yPos += 40;
 
-        doc.setFontSize(12);
+        doc.setFontSize(14);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(colors.foregroundColor);
-
-        doc.text(`Location: ${showInfo.location || 'N/D'}`, margin, yPos);
-        if(validShowDate) {
-            doc.text(`Data: ${format(validShowDate, 'PPP')}`, pageWidth - margin, yPos, { align: 'right' });
-        }
+        doc.text(`${showInfo.location || 'Venue N/D'}`, pageWidth / 2, yPos, { align: 'center' });
         yPos += 20;
         
-        doc.setDrawColor(colors.primaryColor);
-        doc.setLineWidth(1);
-        doc.line(margin, yPos, pageWidth - margin, yPos);
-        yPos += 30;
+        if(validShowDate) {
+            doc.text(`${format(validShowDate, 'PPP')}`, pageWidth / 2, yPos, { align: 'center' });
+            yPos += 20;
+        }
 
-        // Contacts Table (part of show-info)
+        yPos += 40;
+
         if (showInfo.contacts && showInfo.contacts.length > 0) {
-          checkNewPage(100);
-          doc.setFontSize(14);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(colors.primaryColor);
-          doc.text('Contatti Staff', margin, yPos);
-          yPos += 15;
-
+          yPos = addSectionHeader('Contatti Staff', yPos);
           autoTable(doc, {
             startY: yPos,
             head: [['Ruolo', 'Nome', 'Telefono', 'Email']],
             body: showInfo.contacts.map(c => [c.role, c.name, c.phone, c.email]),
-            theme: 'grid',
-            headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
-            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor },
+            theme: 'striped',
+            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
+            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
             margin: { left: margin, right: margin },
           });
-          yPos = (doc as any).lastAutoTable.finalY + 30;
+          yPos = (doc as any).lastAutoTable.finalY + 40;
         }
         break;
 
       case 'musicians':
         if (musicianGroups.length > 0) {
-          checkNewPage(100);
-          doc.setFontSize(16);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(colors.primaryColor);
-          doc.text('Musicisti', margin, yPos);
-          yPos += 15;
-
+          if (yPos > pageHeight - 200) { doc.addPage(); addPageBackground(); yPos = 80; }
+          yPos = addSectionHeader('Formazione', yPos);
+          
           const getIemName = (mixId: number | null): string => {
               if (mixId === null) return 'N/A';
               const mix = showInfo.iemMixes.find(m => m.id === mixId);
-              if (!mix) return 'N/A';
-              return mix.name || `Mix ${mix.id}`;
+              return mix?.name || `Mix ${mixId || ''}`;
           };
 
           autoTable(doc, {
               startY: yPos,
               head: [['Musicista', 'Strumento', 'IEM Mix']],
-              body: musicianGroups.map(group => [
-                  group.name,
-                  group.instrument,
-                  getIemName(group.iemMixId)
-              ]),
-              theme: 'grid',
-              headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
-              styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor },
+              body: musicianGroups.map(group => [group.name, group.instrument, getIemName(group.iemMixId)]),
+              theme: 'striped',
+              headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor },
+              styles: { fontSize: 10 },
               margin: { left: margin, right: margin },
           });
-          yPos = (doc as any).lastAutoTable.finalY + 30;
+          yPos = (doc as any).lastAutoTable.finalY + 40;
         }
         break;
 
       case 'mix-config':
         const visibleMixes = (showInfo.iemMixes || []).filter(m => !m.isSlave);
         if (visibleMixes.length > 0) {
-          checkNewPage(100);
-          doc.setFontSize(16);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(colors.primaryColor);
-          doc.text('Configurazione Mix', margin, yPos);
-          yPos += 15;
-
+          if (yPos > pageHeight - 200) { doc.addPage(); addPageBackground(); yPos = 80; }
+          yPos = addSectionHeader('Monitoring', yPos);
           autoTable(doc, {
             startY: yPos,
-            head: [['Mix ID', 'Nome', 'Tipo', 'Output', 'Patch']],
-            body: visibleMixes.map(mix => {
-                const idLabel = mix.type === 'stereo' ? `${mix.id}-${mix.id + 1}` : mix.id.toString();
-                return [idLabel, mix.name || `Mix ${mix.id}`, mix.type === 'stereo' ? 'Stereo' : 'Mono', mix.outputType, mix.outputPatch || '']
-            }),
-            theme: 'grid',
-            headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
-            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor },
+            head: [['Mix', 'Nome', 'Tipo', 'Sistema', 'Patch']],
+            body: visibleMixes.map(mix => [
+                mix.type === 'stereo' ? `${mix.id}-${mix.id + 1}` : mix.id.toString(),
+                mix.name || `Mix ${mix.id}`,
+                mix.type.toUpperCase(),
+                mix.outputType,
+                mix.outputPatch || '-'
+            ]),
+            theme: 'striped',
+            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor },
             margin: { left: margin, right: margin },
           });
-          yPos = (doc as any).lastAutoTable.finalY + 30;
+          yPos = (doc as any).lastAutoTable.finalY + 40;
         }
         break;
 
       case 'input-list':
         if (inputs.length > 0) {
-          checkNewPage(120);
-          doc.setFontSize(16);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(colors.primaryColor);
-          doc.text('Input List', margin, yPos);
-          yPos += 15;
-
+          doc.addPage(); addPageBackground(); yPos = 80;
+          yPos = addSectionHeader('Input List', yPos);
           const masterMixes = (showInfo.iemMixes || []).filter(m => !m.isSlave);
           const iemMixHeaders = masterMixes.map(m => `M${m.id}`);
 
           autoTable(doc, {
             startY: yPos,
-            head: [['Ch', 'Input', 'Mic', '48V', 'Patch', 'Note', 'Stand', ...iemMixHeaders]],
+            head: [['Ch', 'Input', 'Mic/DI', '48V', 'Patch', 'Stand', ...iemMixHeaders]],
             body: inputs.map(i => [
               i.type === 'stereo' ? `${i.channel}-${i.channel + 1}` : i.channel.toString(),
               i.name,
               i.mic,
-              i.phantom_48v ? 'X' : '',
+              i.phantom_48v ? '✓' : '',
               i.patch || '',
-              i.inputNote || '',
               i.standType || '',
-              ...masterMixes.map(mix => (i.iemRouting || []).includes(mix.id) ? 'X' : '')
+              ...masterMixes.map(mix => (i.iemRouting || []).includes(mix.id) ? '✓' : '')
             ]),
             theme: 'grid',
-            headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold', fontSize: 7 },
-            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor, fontSize: 7 },
+            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontSize: 8 },
+            styles: { fontSize: 8, cellPadding: 4 },
             columnStyles: {
-              0: { cellWidth: 25, halign: 'center' },
-              3: { cellWidth: 20, halign: 'center' },
-              ...masterMixes.reduce((acc, _, idx) => ({ ...acc, [7+idx]: { cellWidth: 18, halign: 'center' }}), {})
+              0: { cellWidth: 30, halign: 'center' },
+              3: { cellWidth: 25, halign: 'center' },
             },
             margin: { left: margin, right: margin },
           });
-          
-          yPos = (doc as any).lastAutoTable.finalY + 30;
-        }
-        break;
-
-      case 'logistics':
-        const hasTravels = (logistics.travels?.length || 0) > 0;
-        const hasHotels = (logistics.hotels?.length || 0) > 0;
-        const hasRehearsals = (logistics.rehearsals?.length || 0) > 0;
-
-        if (hasTravels || hasHotels || hasRehearsals) {
-          checkNewPage(100);
-          doc.setFontSize(16);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(colors.primaryColor);
-          doc.text('Logistica', margin, yPos);
-          yPos += 15;
-
-          if (hasTravels) {
-            autoTable(doc, {
-                startY: yPos,
-                head: [['VIAGGI - Tipo', 'Da', 'A', 'Partenza', 'Arrivo', 'Partecipanti']],
-                body: logistics.travels.map(t => [t.type, t.from, t.to, t.departure, t.arrival, getAssociatedParticipantNames(t.musicianIds)]),
-                theme: 'grid', 
-                headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontSize: 8 },
-                styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor, fontSize: 8 },
-                margin: { left: margin, right: margin },
-            });
-            yPos = (doc as any).lastAutoTable.finalY + 15;
-          }
-
-          if (hasHotels) {
-            checkNewPage(60);
-            autoTable(doc, {
-                startY: yPos,
-                head: [['HOTEL - Nome', 'Indirizzo', 'Check-in', 'Check-out', 'Ospiti']],
-                body: logistics.hotels.map(h => [h.name, h.address, h.checkIn, h.checkOut, getAssociatedParticipantNames(h.musicianIds)]),
-                theme: 'grid', 
-                headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontSize: 8 },
-                styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor, fontSize: 8 },
-                margin: { left: margin, right: margin },
-            });
-            yPos = (doc as any).lastAutoTable.finalY + 15;
-          }
-
-          if (hasRehearsals) {
-            checkNewPage(60);
-            autoTable(doc, {
-                startY: yPos,
-                head: [['PROVE - Data', 'Inizio', 'Fine', 'Luogo', 'Note']],
-                body: logistics.rehearsals.map(r => [r.date, r.startTime, r.endTime, r.location, r.notes]),
-                theme: 'grid', 
-                headStyles: { fillColor: colors.primaryColor, textColor: colors.primaryForegroundColor, fontSize: 8 },
-                styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, lineColor: colors.primaryColor, fontSize: 8 },
-                margin: { left: margin, right: margin },
-            });
-            yPos = (doc as any).lastAutoTable.finalY + 30;
-          } else {
-            yPos += 15;
-          }
+          yPos = (doc as any).lastAutoTable.finalY + 40;
         }
         break;
 
       case 'stage-plot':
         const stagePlotElement = document.getElementById('stage-plot-render-area');
-        if (stageElements.length > 0 && stagePlotElement) {
-            checkNewPage(250);
-            doc.setFontSize(16);
-            doc.setFont('helvetica', 'bold');
-            doc.setTextColor(colors.primaryColor);
-            doc.text('Stage Plot', margin, yPos);
-            yPos += 15;
-            
+        if (stagePlotElement) {
+            doc.addPage(); addPageBackground(); yPos = 80;
+            yPos = addSectionHeader('Stage Plot', yPos);
             try {
                 const canvas = await html2canvas(stagePlotElement, {
-                  scale: 2,
+                  scale: 1.5, // Slightly lower scale for speed/size but still good
                   useCORS: true,
                   logging: false,
-                  backgroundColor: colors.backgroundColor,
+                  backgroundColor: colors.backgroundColor === '#0B0E14' ? '#0B0E14' : '#FFFFFF',
                 });
                 
-                const imgData = canvas.toDataURL('image/png');
-                const imgWidth = canvas.width;
-                const imgHeight = canvas.height;
-                const aspectRatio = imgWidth / imgHeight;
-
+                // Using JPEG for compression
+                const imgData = canvas.toDataURL('image/jpeg', 0.85);
                 const availableWidth = pageWidth - margin * 2;
-                let calculatedHeight = availableWidth / aspectRatio;
-                let calculatedWidth = availableWidth;
-
-                if (yPos + calculatedHeight > pageHeight - margin) {
-                    doc.addPage();
-                    addPageBackground();
-                    yPos = margin + 20;
-                }
+                const imgHeight = (canvas.height * availableWidth) / canvas.width;
                 
-                const xOffset = (pageWidth - calculatedWidth) / 2;
-                doc.addImage(imgData, 'PNG', xOffset, yPos, calculatedWidth, calculatedHeight);
-                yPos += calculatedHeight + 30;
+                doc.addImage(imgData, 'JPEG', margin, yPos, availableWidth, imgHeight, undefined, 'FAST');
+                yPos += imgHeight + 40;
             } catch (e) {
                 console.error("Stage Plot PDF Error:", e);
             }
         }
         break;
+
+      case 'logistics':
+        const hasLogistics = (logistics.travels?.length || 0) > 0 || (logistics.hotels?.length || 0) > 0 || (logistics.rehearsals?.length || 0) > 0;
+        if (hasLogistics) {
+          if (yPos > pageHeight - 300) { doc.addPage(); addPageBackground(); yPos = 80; }
+          yPos = addSectionHeader('Logistica', yPos);
+
+          if (logistics.travels?.length > 0) {
+            doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+            doc.text('Viaggi', margin, yPos);
+            yPos += 10;
+            autoTable(doc, {
+                startY: yPos,
+                head: [['Tipo', 'Da', 'A', 'Partenza', 'Arrivo']],
+                body: logistics.travels.map(t => [t.type.toUpperCase(), t.from, t.to, t.departure, t.arrival]),
+                theme: 'striped', headStyles: { fillColor: '#6B7280' }, margin: { left: margin, right: margin },
+            });
+            yPos = (doc as any).lastAutoTable.finalY + 20;
+          }
+
+          if (logistics.hotels?.length > 0) {
+            doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+            doc.text('Hotel', margin, yPos);
+            yPos += 10;
+            autoTable(doc, {
+                startY: yPos,
+                head: [['Nome', 'Indirizzo', 'Check-in', 'Check-out']],
+                body: logistics.hotels.map(h => [h.name, h.address, h.checkIn, h.checkOut]),
+                theme: 'striped', headStyles: { fillColor: '#6B7280' }, margin: { left: margin, right: margin },
+            });
+            yPos = (doc as any).lastAutoTable.finalY + 20;
+          }
+        }
+        break;
     }
   }
 
-  // --- Save PDF ---
+  // Final touches: add headers and footers to all pages
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    addHeader(i);
+    addFooter(i, totalPages);
+  }
+
   const fileName = `${(showInfo.artistName || 'Rider').replace(/\s+/g, '_')}_TechRider.pdf`;
   doc.save(fileName);
 }

@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError, useDoc } from '@/firebase';
@@ -273,8 +274,10 @@ const DashboardPage = () => {
                                 <Button variant="ghost" className="text-primary font-black uppercase tracking-widest text-xs hover:bg-primary/5" onClick={() => router.push('/my-riders')}>Mostra tutti →</Button>
                             </div>
                             {projectsLoading ? (
-                                <div className="flex justify-center py-20">
-                                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                                    {[...Array(4)].map((_, i) => (
+                                        <Skeleton key={i} className="h-56 rounded-3xl bg-card border-2 border-border/50 shadow-sm" />
+                                    ))}
                                 </div>
                             ) : user ? (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">

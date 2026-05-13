@@ -34,27 +34,45 @@ const DI_BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const AMP_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="18"/><circle cx="16" cy="16" r="1.5"/><circle cx="8" cy="16" r="1.5"/></svg>`;
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
-    { category: '🎚️ Audio', symbol: '🔈', label: 'Monitor', isSmall: true, size: { width: 0.5, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: '🔊', label: 'Drum Fill', size: { width: 0.8, height: 0.8 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', size: { width: 0.8, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: DI_BOX_SVG, label: 'DI Box', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp Basso', size: { width: 0.6, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp GT', size: { width: 0.6, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎚️ Audio', symbol: '🎛️', label: 'Mixer', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎙️ Aste Mic', symbol: STRAIGHT_STAND_SVG, label: 'Dritta', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🎙️ Aste Mic', symbol: BOOM_STAND_SVG, label: 'Giraffa', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power', isSmall: true, size: { width: 0.4, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 32', isSmall: true, size: { width: 0.6, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 64', isSmall: true, size: { width: 0.6, height: 0.4 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Monitor wedge: ~70cm wide, 50cm deep (real wedge footprint)
+    { category: '🎚️ Audio', symbol: '🔈', label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Drum Fill: ~80cm wide, 60cm deep
+    { category: '🎚️ Audio', symbol: '🔊', label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Stage Box: ~40cm wide, 25cm deep — small but icon stays legible (isSmall keeps min render)
+    { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', isSmall: true, size: { width: 0.4, height: 0.25 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // DI Box: ~20cm wide, 15cm deep — icon only
+    { category: '🎚️ Audio', symbol: DI_BOX_SVG, label: 'DI Box', isSmall: true, size: { width: 0.3, height: 0.2 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Bass amp (4×10 cabinet): ~70cm wide, 50cm deep
+    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp Basso', size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Guitar amp (2×12 combo): ~65cm wide, 45cm deep
+    { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp GT', size: { width: 0.65, height: 0.45 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Stage mixer / small rack: ~100cm wide, 60cm deep
+    { category: '🎚️ Audio', symbol: '🎛️', label: 'Mixer', size: { width: 1.0, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Mic stand (straight): ~25cm footprint icon
+    { category: '🎙️ Aste Mic', symbol: STRAIGHT_STAND_SVG, label: 'Dritta', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Mic stand (boom/giraffa): ~30cm footprint icon
+    { category: '🎙️ Aste Mic', symbol: BOOM_STAND_SVG, label: 'Giraffa', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Power outlet: small icon
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Power box 32A: ~50cm wide, 30cm deep
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 32', isSmall: true, size: { width: 0.5, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    // Power box 64A: ~60cm wide, 35cm deep
+    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 64', isSmall: true, size: { width: 0.6, height: 0.35 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
 ];
 
 const INPUT_LEGEND_MAP = [
-    { keywords: ['vocal', 'voce', 'coro'], symbol: '🎤', size: { width: 0.6, height: 0.6 } },
-    { keywords: ['guitar', 'chitarra'], symbol: '🎸', size: { width: 0.6, height: 0.6 } },
-    { keywords: ['bass', 'basso'], symbol: '🎸', size: { width: 0.6, height: 0.6 } },
-    { keywords: ['keys', 'tastiera', 'piano'], symbol: '🎹', size: { width: 1.1, height: 0.8 } },
-    { keywords: ['sax', 'tromba', 'fiati'], symbol: '🎺', size: { width: 0.6, height: 0.6 } },
-    { keywords: ['drum', 'batteria', 'kick', 'snare'], symbol: '🥁', size: { width: 1.2, height: 1 } },
+    // Vocalist/singer: ~70cm wide, 50cm deep (person + stand footprint)
+    { keywords: ['vocal', 'voce', 'coro', 'singer', 'cantante'], symbol: '🎤', size: { width: 0.7, height: 0.5 } },
+    // Electric guitar player: ~70cm wide, 50cm deep
+    { keywords: ['guitar', 'chitarra', 'lead guitar', 'rhythm guitar'], symbol: '🎸', size: { width: 0.7, height: 0.5 } },
+    // Bass player: ~70cm wide, 50cm deep
+    { keywords: ['bass', 'basso'], symbol: '🎸', size: { width: 0.7, height: 0.5 } },
+    // Grand piano / keys rig: 140cm wide, 60cm deep
+    { keywords: ['keys', 'tastiera', 'piano', 'synth', 'organ', 'organo', 'hammond', 'leslie'], symbol: '🎹', size: { width: 1.4, height: 0.6 } },
+    // Horns player (standing): ~70cm wide, 50cm deep
+    { keywords: ['sax', 'tromba', 'trombone', 'fiati', 'trumpet', 'horn', 'baritone', 'alto', 'tenor'], symbol: '🎺', size: { width: 0.7, height: 0.5 } },
+    // Drum kit: 150cm wide, 120cm deep (kick+toms+cymbals footprint)
+    { keywords: ['drum', 'batteria', 'kick', 'snare', 'hi-hat', 'hihat', 'overhead', 'tom', 'floor tom', 'ride'], symbol: '🥁', size: { width: 1.5, height: 1.2 } },
 ];
 
 const ColorPalettePopover = ({ onColorChange, children }: any) => {
@@ -195,7 +213,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         (musicianGroups || []).forEach((g: any) => {
             add({ 
                 category: '🧑‍🎤 Band', symbol: '👤', label: g.name, 
-                size: { width: 0.7, height: 0.7 }, type: 'musician', 
+                // Person footprint: 70cm wide, 50cm deep
+                size: { width: 0.7, height: 0.5 }, type: 'musician', 
                 musicianId: g.id, color: g.color, isSmall: false, isGroup: false, groupKeywords: null 
             });
         });

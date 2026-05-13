@@ -43,8 +43,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     };
 
     return (
-        <aside className={cn("bg-card flex flex-col transition-all duration-300 shadow-2xl", mobile ? "w-full h-full" : "fixed top-0 left-0 z-50 h-full border-r border-border", isSidebarCollapsed ? 'w-[80px]' : 'w-[250px]')}>
-            <div className={cn("p-4 border-b border-border flex items-center gap-3", isSidebarCollapsed ? 'justify-center' : 'justify-between')}>
+        <aside className={cn("bg-background/80 backdrop-blur-xl flex flex-col transition-all duration-300 shadow-2xl", mobile ? "w-full h-full" : "fixed top-0 left-0 z-50 h-full border-r border-border/50", isSidebarCollapsed ? 'w-[80px]' : 'w-[250px]')}>
+            <div className={cn("p-4 border-b border-border/50 flex items-center gap-3", isSidebarCollapsed ? 'justify-center' : 'justify-between')}>
                 {!isSidebarCollapsed && (
                     <Button variant="ghost" className="p-0 h-auto hover:bg-transparent transition-transform hover:scale-105 active:scale-95 overflow-visible" onClick={handleHomeClick} title="Torna alla Dashboard">
                         <Logo className="h-48 w-48" />
@@ -92,7 +92,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               ))}
             </ul>
           </nav>
-          <div className="p-4 mt-auto border-t border-border bg-muted/10">
+          <div className="p-4 mt-auto border-t border-border/50 bg-background/50">
              <Button variant="outline" onClick={handleHomeClick} className="w-full font-black shadow-sm h-11 tracking-widest uppercase text-xs">
                 <Home className={cn("h-4 w-4", !isSidebarCollapsed && "mr-2")} />
                 {!isSidebarCollapsed && 'Dashboard'}

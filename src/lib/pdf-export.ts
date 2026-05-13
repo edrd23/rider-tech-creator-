@@ -91,8 +91,20 @@ export async function exportToPdf(data: ExportData) {
     doc.rect(0, 0, pageWidth, pageHeight, 'F');
   };
 
+  // Override addPage to automatically add background
+  const originalAddPage = doc.addPage.bind(doc);
+  doc.addPage = function (...args) {
+    originalAddPage(...args);
+    addPageBackground();
+    return this;
+  } as typeof doc.addPage;
+
   // Helper for consistent headers
   const addSectionHeader = (title: string, y: number) => {
+    if (y > pageHeight - 120) {
+      doc.addPage();
+      y = 80;
+    }
     doc.setFontSize(18);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(colors.accentColor);
@@ -103,7 +115,7 @@ export async function exportToPdf(data: ExportData) {
     return y + 30;
   };
 
-  addPageBackground();
+  addPageBackground(); // Fill the first page
   let yPos = 80;
 
   const getValidDate = (date: ShowInfo['showDate']): Date | null => {
@@ -179,7 +191,8 @@ export async function exportToPdf(data: ExportData) {
             theme: 'striped',
             headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
             styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
-            margin: { left: margin, right: margin },
+            alternateRowStyles: { fillColor: colors.mutedColor },
+            margin: { left: margin, right: margin, top: 80, bottom: 60 },
           });
           yPos = (doc as any).lastAutoTable.finalY + 40;
         }
@@ -187,7 +200,6 @@ export async function exportToPdf(data: ExportData) {
 
       case 'musicians':
         if (musicianGroups.length > 0) {
-          if (yPos > pageHeight - 200) { doc.addPage(); addPageBackground(); yPos = 80; }
           yPos = addSectionHeader('Formazione', yPos);
           
           const getIemName = (mixId: number | null): string => {
@@ -201,9 +213,10 @@ export async function exportToPdf(data: ExportData) {
               head: [['Musicista', 'Strumento', 'IEM Mix']],
               body: musicianGroups.map(group => [group.name, group.instrument, getIemName(group.iemMixId)]),
               theme: 'striped',
-              headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor },
-              styles: { fontSize: 10 },
-              margin: { left: margin, right: margin },
+              headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
+              styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
+              alternateRowStyles: { fillColor: colors.mutedColor },
+              margin: { left: margin, right: margin, top: 80, bottom: 60 },
           });
           yPos = (doc as any).lastAutoTable.finalY + 40;
         }
@@ -212,7 +225,6 @@ export async function exportToPdf(data: ExportData) {
       case 'mix-config':
         const visibleMixes = (showInfo.iemMixes || []).filter(m => !m.isSlave);
         if (visibleMixes.length > 0) {
-          if (yPos > pageHeight - 200) { doc.addPage(); addPageBackground(); yPos = 80; }
           yPos = addSectionHeader('Monitoring', yPos);
           autoTable(doc, {
             startY: yPos,
@@ -225,8 +237,10 @@ export async function exportToPdf(data: ExportData) {
                 mix.outputPatch || '-'
             ]),
             theme: 'striped',
-            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor },
-            margin: { left: margin, right: margin },
+            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
+            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
+            alternateRowStyles: { fillColor: colors.mutedColor },
+            margin: { left: margin, right: margin, top: 80, bottom: 60 },
           });
           yPos = (doc as any).lastAutoTable.finalY + 40;
         }
@@ -234,7 +248,7 @@ export async function exportToPdf(data: ExportData) {
 
       case 'input-list':
         if (inputs.length > 0) {
-          doc.addPage(); addPageBackground(); yPos = 80;
+          doc.addPage(); yPos = 80;
           yPos = addSectionHeader('Input List', yPos);
           const masterMixes = (showInfo.iemMixes || []).filter(m => !m.isSlave);
           const iemMixHeaders = masterMixes.map(m => `M${m.id}`);
@@ -251,14 +265,15 @@ export async function exportToPdf(data: ExportData) {
               i.standType || '',
               ...masterMixes.map(mix => (i.iemRouting || []).includes(mix.id) ? '✓' : '')
             ]),
-            theme: 'grid',
-            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontSize: 8 },
-            styles: { fontSize: 8, cellPadding: 4 },
+            theme: 'striped',
+            headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontSize: 9, fontStyle: 'bold' },
+            styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 9, cellPadding: 4 },
+            alternateRowStyles: { fillColor: colors.mutedColor },
             columnStyles: {
               0: { cellWidth: 30, halign: 'center' },
               3: { cellWidth: 25, halign: 'center' },
             },
-            margin: { left: margin, right: margin },
+            margin: { left: margin, right: margin, top: 80, bottom: 60 },
           });
           yPos = (doc as any).lastAutoTable.finalY + 40;
         }
@@ -267,18 +282,18 @@ export async function exportToPdf(data: ExportData) {
       case 'stage-plot':
         const stagePlotElement = document.getElementById('stage-plot-render-area');
         if (stagePlotElement) {
-            doc.addPage(); addPageBackground(); yPos = 80;
+            doc.addPage(); yPos = 80;
             yPos = addSectionHeader('Stage Plot', yPos);
             try {
                 const canvas = await html2canvas(stagePlotElement, {
-                  scale: 1.5, // Slightly lower scale for speed/size but still good
+                  scale: 3, // High scale for crisp resolution
                   useCORS: true,
                   logging: false,
                   backgroundColor: colors.backgroundColor === '#0B0E14' ? '#0B0E14' : '#FFFFFF',
                 });
                 
-                // Using JPEG for compression
-                const imgData = canvas.toDataURL('image/jpeg', 0.85);
+                // Using high-quality JPEG for best balance of size and quality
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
                 const availableWidth = pageWidth - margin * 2;
                 const imgHeight = (canvas.height * availableWidth) / canvas.width;
                 
@@ -293,31 +308,41 @@ export async function exportToPdf(data: ExportData) {
       case 'logistics':
         const hasLogistics = (logistics.travels?.length || 0) > 0 || (logistics.hotels?.length || 0) > 0 || (logistics.rehearsals?.length || 0) > 0;
         if (hasLogistics) {
-          if (yPos > pageHeight - 300) { doc.addPage(); addPageBackground(); yPos = 80; }
           yPos = addSectionHeader('Logistica', yPos);
 
           if (logistics.travels?.length > 0) {
             doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+            doc.setTextColor(colors.foregroundColor);
             doc.text('Viaggi', margin, yPos);
             yPos += 10;
             autoTable(doc, {
                 startY: yPos,
                 head: [['Tipo', 'Da', 'A', 'Partenza', 'Arrivo']],
                 body: logistics.travels.map(t => [t.type.toUpperCase(), t.from, t.to, t.departure, t.arrival]),
-                theme: 'striped', headStyles: { fillColor: '#6B7280' }, margin: { left: margin, right: margin },
+                theme: 'striped',
+                headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
+                styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
+                alternateRowStyles: { fillColor: colors.mutedColor },
+                margin: { left: margin, right: margin, top: 80, bottom: 60 },
             });
             yPos = (doc as any).lastAutoTable.finalY + 20;
           }
 
           if (logistics.hotels?.length > 0) {
+            if (yPos > pageHeight - 150) { doc.addPage(); yPos = 80; }
             doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+            doc.setTextColor(colors.foregroundColor);
             doc.text('Hotel', margin, yPos);
             yPos += 10;
             autoTable(doc, {
                 startY: yPos,
                 head: [['Nome', 'Indirizzo', 'Check-in', 'Check-out']],
                 body: logistics.hotels.map(h => [h.name, h.address, h.checkIn, h.checkOut]),
-                theme: 'striped', headStyles: { fillColor: '#6B7280' }, margin: { left: margin, right: margin },
+                theme: 'striped',
+                headStyles: { fillColor: colors.accentColor, textColor: colors.primaryForegroundColor, fontStyle: 'bold' },
+                styles: { fillColor: colors.backgroundColor, textColor: colors.foregroundColor, fontSize: 10 },
+                alternateRowStyles: { fillColor: colors.mutedColor },
+                margin: { left: margin, right: margin, top: 80, bottom: 60 },
             });
             yPos = (doc as any).lastAutoTable.finalY + 20;
           }

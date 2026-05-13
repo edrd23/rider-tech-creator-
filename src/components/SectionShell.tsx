@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import React from 'react';
+import { motion } from 'framer-motion';
 
 interface SectionShellProps {
   id: string;
@@ -21,7 +22,10 @@ const SectionShell: React.FC<SectionShellProps> = ({
   isDragOver,
 }) => {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       id={id}
       className={cn(
         "relative group/section transition-all scroll-mt-24",
@@ -29,7 +33,7 @@ const SectionShell: React.FC<SectionShellProps> = ({
       )}
     >
       {children}
-    </div>
+    </motion.div>
   );
 };
 

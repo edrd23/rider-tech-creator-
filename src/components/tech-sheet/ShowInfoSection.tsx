@@ -65,7 +65,7 @@ const ShowInfoSection: React.FC<ShowInfoSectionProps> = ({ showInfo, setShowInfo
 
   return (
     <Collapsible defaultOpen>
-      <Card className="transition-all duration-300">
+      <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
         <CollapsibleTrigger asChild>
           <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
             <div className="flex items-center gap-4">
@@ -79,7 +79,7 @@ const ShowInfoSection: React.FC<ShowInfoSectionProps> = ({ showInfo, setShowInfo
                 </div>
               )}
               <div className="overflow-hidden">
-                <CardTitle className="truncate text-lg sm:text-2xl">{showInfo.artistName || 'Informazioni Show'}</CardTitle>
+                <CardTitle className="truncate text-lg sm:text-xl font-semibold tracking-tight">{showInfo.artistName || 'Informazioni Show'}</CardTitle>
                 <CardDescription className="truncate text-xs sm:text-sm">{showInfo.location || 'Location non impostata'}</CardDescription>
               </div>
             </div>
@@ -95,29 +95,29 @@ const ShowInfoSection: React.FC<ShowInfoSectionProps> = ({ showInfo, setShowInfo
             <div className="flex flex-col lg:flex-row gap-8">
               <div className="flex-grow space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-muted-foreground">Nome Artista</Label><Input id="artistName" value={showInfo.artistName} onChange={handleInputChange} /></div>
-                  <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-muted-foreground">Location</Label><Input id="location" value={showInfo.location} onChange={handleInputChange} /></div>
-                  <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-muted-foreground">Data Evento</Label><DatePicker date={getDisplayDate()} setDate={handleDateChange} /></div>
+                  <div className="space-y-2"><Label className="text-xs font-medium text-muted-foreground">Nome Artista</Label><Input id="artistName" value={showInfo.artistName} onChange={handleInputChange} className="bg-background/50" /></div>
+                  <div className="space-y-2"><Label className="text-xs font-medium text-muted-foreground">Location</Label><Input id="location" value={showInfo.location} onChange={handleInputChange} className="bg-background/50" /></div>
+                  <div className="space-y-2"><Label className="text-xs font-medium text-muted-foreground">Data Evento</Label><DatePicker date={getDisplayDate()} setDate={handleDateChange} /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5"><Label className="text-xs uppercase font-bold text-muted-foreground">Versione</Label><Input id="version" value={showInfo.version} onChange={handleInputChange} /></div>
-                    <div className="space-y-1.5" onClick={e => e.stopPropagation()}>
-                      <Label className="text-xs uppercase font-bold text-muted-foreground">Contatti</Label>
+                    <div className="space-y-2"><Label className="text-xs font-medium text-muted-foreground">Versione</Label><Input id="version" value={showInfo.version} onChange={handleInputChange} className="bg-background/50" /></div>
+                    <div className="space-y-2" onClick={e => e.stopPropagation()}>
+                      <Label className="text-xs font-medium text-muted-foreground">Contatti</Label>
                       <Dialog open={isContactsDialogOpen} onOpenChange={setIsContactsDialogOpen}>
-                        <DialogTrigger asChild><Button variant="outline" className="w-full h-10 font-bold">Gestisci ({showInfo.contacts?.length || 0})</Button></DialogTrigger>
-                        <DialogContent className="max-w-2xl shadow-2xl border-2">
-                          <DialogHeader><DialogTitle>Contatti Staff</DialogTitle></DialogHeader>
+                        <DialogTrigger asChild><Button variant="outline" className="w-full h-10 font-medium rounded-lg bg-background/50 hover:bg-muted/50 border-border/50">Gestisci ({showInfo.contacts?.length || 0})</Button></DialogTrigger>
+                        <DialogContent className="max-w-2xl shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl">
+                          <DialogHeader><DialogTitle className="text-lg font-semibold tracking-tight">Contatti Staff</DialogTitle></DialogHeader>
                           <ScrollArea className="max-h-[60vh] pr-4">
                             <div className="space-y-4 py-4">
                               {showInfo.contacts?.map((contact) => (
                                 <div key={contact.id} className="grid grid-cols-2 gap-4 p-4 border rounded-lg bg-muted/30 relative group/contact">
                                   <Button variant="ghost" size="icon" className="absolute top-2 right-2 text-destructive opacity-0 group-hover/contact:opacity-100" onClick={() => removeContact(contact.id)}><Trash2 className="h-4 w-4" /></Button>
-                                  <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Ruolo</Label><Input value={contact.role} onChange={e => updateContact(contact.id, 'role', e.target.value)} /></div>
-                                  <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Nome</Label><Input value={contact.name} onChange={e => updateContact(contact.id, 'name', e.target.value)} /></div>
-                                  <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Telefono</Label><Input value={contact.phone} onChange={e => updateContact(contact.id, 'phone', e.target.value)} /></div>
-                                  <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Email</Label><Input value={contact.email} onChange={e => updateContact(contact.id, 'email', e.target.value)} /></div>
+                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-medium text-muted-foreground tracking-wider">Ruolo</Label><Input value={contact.role} onChange={e => updateContact(contact.id, 'role', e.target.value)} className="h-8 text-sm bg-background/50" /></div>
+                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-medium text-muted-foreground tracking-wider">Nome</Label><Input value={contact.name} onChange={e => updateContact(contact.id, 'name', e.target.value)} className="h-8 text-sm bg-background/50" /></div>
+                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-medium text-muted-foreground tracking-wider">Telefono</Label><Input value={contact.phone} onChange={e => updateContact(contact.id, 'phone', e.target.value)} className="h-8 text-sm bg-background/50" /></div>
+                                  <div className="space-y-1.5"><Label className="text-[10px] uppercase font-medium text-muted-foreground tracking-wider">Email</Label><Input value={contact.email} onChange={e => updateContact(contact.id, 'email', e.target.value)} className="h-8 text-sm bg-background/50" /></div>
                                 </div>
                               ))}
-                              <Button variant="outline" className="w-full border-dashed h-12 font-bold" onClick={addContact}>+ Aggiungi Contatto</Button>
+                              <Button variant="outline" className="w-full border-dashed border-border/50 h-10 font-medium rounded-lg text-muted-foreground hover:text-foreground" onClick={addContact}>+ Aggiungi Contatto</Button>
                             </div>
                           </ScrollArea>
                           <DialogFooter><Button onClick={() => setIsContactsDialogOpen(false)}>Chiudi</Button></DialogFooter>
@@ -128,12 +128,12 @@ const ShowInfoSection: React.FC<ShowInfoSectionProps> = ({ showInfo, setShowInfo
                 </div>
               </div>
               <div className="lg:w-48 flex-shrink-0" onClick={e => e.stopPropagation()}>
-                <Label className="text-xs uppercase font-bold text-muted-foreground mb-3 block">Logo Band</Label>
-                <div className="relative group rounded-xl border-2 border-dashed aspect-square flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => fileInputRef.current?.click()}>
+                <Label className="text-xs font-medium text-muted-foreground mb-3 block">Logo Band</Label>
+                <div className="relative group rounded-xl border-2 border-dashed border-border/50 aspect-square flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => fileInputRef.current?.click()}>
                   {showInfo.logoUrl ? (
                     <img src={showInfo.logoUrl} alt="Logo" className="w-full h-full object-cover" />
                   ) : (
-                    <><ImageIcon className="h-8 w-8 text-muted-foreground mb-2" /><p className="text-[10px] font-bold text-muted-foreground uppercase">Carica</p></>
+                    <><ImageIcon className="h-8 w-8 text-muted-foreground/50 mb-2" /><p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Carica Logo</p></>
                   )}
                   <input type="file" ref={fileInputRef} onChange={handleLogoUpload} className="hidden" accept="image/*" />
                 </div>

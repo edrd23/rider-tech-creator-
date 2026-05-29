@@ -23,9 +23,9 @@ const SectionShell: React.FC<SectionShellProps> = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
       id={id}
       className={cn(
         "relative group/section transition-all scroll-mt-24",

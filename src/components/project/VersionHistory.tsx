@@ -105,9 +105,9 @@ export function VersionHistory({ projectId, onRestore }: VersionHistoryProps) {
                                                             try {
                                                                 if (!v.timestamp) return "Data Sconosciuta";
                                                                 const date = v.timestamp instanceof Date ? v.timestamp : 
-                                                                             typeof v.timestamp.toDate === 'function' ? v.timestamp.toDate() :
-                                                                             v.timestamp.seconds ? new Date(v.timestamp.seconds * 1000) : 
-                                                                             new Date(v.timestamp);
+                                                                             typeof (v.timestamp as any).toDate === 'function' ? (v.timestamp as any).toDate() :
+                                                                             (v.timestamp as any).seconds ? new Date((v.timestamp as any).seconds * 1000) : 
+                                                                             new Date(v.timestamp as any);
                                                                 return isNaN(date.getTime()) ? "Data Sconosciuta" : format(date, "d MMM yyyy", { locale: it });
                                                             } catch (e) {
                                                                 return "Data Sconosciuta";
@@ -120,9 +120,9 @@ export function VersionHistory({ projectId, onRestore }: VersionHistoryProps) {
                                                             try {
                                                                 if (!v.timestamp) return "--:--";
                                                                 const date = v.timestamp instanceof Date ? v.timestamp : 
-                                                                             typeof v.timestamp.toDate === 'function' ? v.timestamp.toDate() :
-                                                                             v.timestamp.seconds ? new Date(v.timestamp.seconds * 1000) : 
-                                                                             new Date(v.timestamp);
+                                                                             typeof (v.timestamp as any).toDate === 'function' ? (v.timestamp as any).toDate() :
+                                                                             (v.timestamp as any).seconds ? new Date((v.timestamp as any).seconds * 1000) : 
+                                                                             new Date(v.timestamp as any);
                                                                 return isNaN(date.getTime()) ? "--:--" : format(date, "HH:mm", { locale: it });
                                                             } catch (e) {
                                                                 return "--:--";

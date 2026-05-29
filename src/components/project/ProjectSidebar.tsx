@@ -43,8 +43,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     };
 
     return (
-        <aside className={cn("bg-background/80 backdrop-blur-xl flex flex-col transition-all duration-300 shadow-2xl", mobile ? "w-full h-full" : "fixed top-0 left-0 z-50 h-full border-r border-border/50", isSidebarCollapsed ? 'w-[80px]' : 'w-[250px]')}>
-            <div className={cn("p-4 border-b border-border/50 flex items-center gap-3", isSidebarCollapsed ? 'justify-center' : 'justify-between')}>
+        <aside className={cn("bg-background/60 backdrop-blur-xl flex flex-col transition-all duration-300 shadow-lg", mobile ? "w-full h-full" : "fixed top-0 left-0 z-50 h-full border-r border-border/40", isSidebarCollapsed ? 'w-[80px]' : 'w-[250px]')}>
+            <div className={cn("p-4 border-b border-border/40 flex items-center gap-3", isSidebarCollapsed ? 'justify-center' : 'justify-between')}>
                 {!isSidebarCollapsed && (
                     <Button variant="ghost" className="p-0 h-auto hover:bg-transparent transition-transform hover:scale-105 active:scale-95 overflow-visible" onClick={handleHomeClick} title="Torna alla Dashboard">
                         <Logo className="h-48 w-48" />
@@ -55,12 +55,12 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                 </Button>
             </div>
             <div className={cn('p-4 text-center', isSidebarCollapsed ? "py-4" : "py-2")}>
-                <h1 className={cn("text-lg font-black truncate transition-opacity uppercase tracking-tighter", isSidebarCollapsed && "opacity-0 h-0")}>{projectData?.showInfo.artistName || 'Caricamento...'}</h1>
+                <h1 className={cn("text-base font-semibold truncate transition-opacity tracking-tight", isSidebarCollapsed && "opacity-0 h-0")}>{projectData?.showInfo.artistName || 'Caricamento...'}</h1>
             </div>
       
           <nav className="flex-grow px-4 py-4" onDragOver={e => e.preventDefault()}>
-            <p className={cn("px-3 text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-4", isSidebarCollapsed && "text-center")}>{isSidebarCollapsed ? 'NAV' : 'Sezioni Rider'}</p>
-            <ul className="space-y-2">
+            <p className={cn("px-3 text-[11px] font-medium text-muted-foreground tracking-wider mb-2 uppercase", isSidebarCollapsed && "text-center")}>{isSidebarCollapsed ? 'NAV' : 'Sezioni Rider'}</p>
+            <ul className="space-y-1">
               {sections.map(({ id, label, icon: Icon }) => (
                 <li
                   key={id}
@@ -81,7 +81,7 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
                   </div>
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 hover:bg-transparent flex-grow font-bold text-sm tracking-tight"
+                    className="w-full justify-start gap-3 hover:bg-transparent flex-grow font-medium text-sm tracking-tight"
                     onClick={() => scrollToSection(id)}
                     title={label}
                   >
@@ -92,8 +92,8 @@ export const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
               ))}
             </ul>
           </nav>
-          <div className="p-4 mt-auto border-t border-border/50 bg-background/50">
-             <Button variant="outline" onClick={handleHomeClick} className="w-full font-black shadow-sm h-11 tracking-widest uppercase text-xs">
+          <div className="p-4 mt-auto border-t border-border/40 bg-background/30">
+             <Button variant="outline" onClick={handleHomeClick} className="w-full font-medium shadow-sm h-10 rounded-full text-sm">
                 <Home className={cn("h-4 w-4", !isSidebarCollapsed && "mr-2")} />
                 {!isSidebarCollapsed && 'Dashboard'}
             </Button>

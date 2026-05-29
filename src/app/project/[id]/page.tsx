@@ -261,7 +261,7 @@ export default function ProjectPage() {
     setMusicianGroups(d.musicianGroups);
     setStageElements(d.stageElements);
     setStageSettings(d.stageSettings);
-    setLogistics(d.logistics);
+    setLogistics(d.logistics || DEFAULT_LOGISTICS);
     setIsStageLocked(d.stageSettings.isLocked);
     setIsDirty(true);
     toast({ title: 'Versione ripristinata!', description: `Caricata: ${version.name}` });
@@ -361,7 +361,7 @@ export default function ProjectPage() {
             onDashboardClick={handleDashboardClick} 
         />
       </div>
-      <header className={cn("fixed top-0 right-0 z-30 flex items-center justify-between h-24 px-8 bg-background/80 backdrop-blur-sm border-b transition-all duration-300", isSidebarCollapsed ? "left-[80px]" : "left-[250px]", "lg:left-auto lg:w-[calc(100%-var(--sidebar-width))]")}>
+      <header className={cn("fixed top-0 right-0 z-30 flex items-center justify-between h-20 px-8 bg-background/60 backdrop-blur-xl border-b border-border/40 shadow-sm transition-all duration-300", isSidebarCollapsed ? "left-[80px]" : "left-[250px]", "lg:left-auto lg:w-[calc(100%-var(--sidebar-width))]")}>
         <style dangerouslySetInnerHTML={{ __html: `header { --sidebar-width: ${isSidebarCollapsed ? '80px' : '250px'}; }` }} />
         <div className="flex items-center gap-4">
           <div className="lg:hidden">
@@ -370,7 +370,7 @@ export default function ProjectPage() {
               <SheetContent side="left" className="p-0 w-[250px]"><ProjectSidebar projectData={projectData} sections={sections} isSidebarCollapsed={false} setIsSidebarCollapsed={() => {}} draggedSectionId={draggedSectionId} handleDragStart={handleSectionDragStart} handleDrop={handleSectionDrop} handleDragOver={handleSectionDragOver} scrollToSection={scrollToSection} onDashboardClick={handleDashboardClick} mobile /></SheetContent>
             </Sheet>
           </div>
-          <h1 className="text-xl font-black tracking-tighter uppercase text-white">RIDER TECH CREATOR</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-foreground">Rider Tech Creator</h1>
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
@@ -378,42 +378,42 @@ export default function ProjectPage() {
             size="lg" 
             onClick={() => saveCurrentProject()} 
             disabled={isSaving} 
-            className='font-black shadow-2xl px-10 h-12 text-sm uppercase tracking-widest bg-primary hover:bg-primary/90 text-primary-foreground border-b-4 border-primary/70 active:border-b-0 active:translate-y-1 transition-all'
+            className='font-medium shadow-md px-6 h-10 text-sm bg-primary/90 hover:bg-primary text-primary-foreground rounded-full transition-all'
           >
-            {isSaving ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />} SALVA RIDER
+            {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Salva Rider
           </Button>
           
           <Dialog open={isVersionDialogOpen} onOpenChange={setIsVersionDialogOpen}>
             <DialogTrigger asChild>
-                <Button size="lg" variant="outline" className='font-bold shadow-sm h-11'>
-                    <History className="mr-2 h-5 w-5" /> SALVA VERSIONE
+                <Button size="lg" variant="outline" className='font-medium shadow-sm h-10 rounded-full border-border/50 hover:bg-muted/50 transition-colors'>
+                    <History className="mr-2 h-4 w-4" /> Salva Versione
                 </Button>
             </DialogTrigger>
-            <DialogContent className='shadow-2xl border-2'>
+            <DialogContent className='shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl'>
                 <DialogHeader>
-                    <DialogTitle className="text-xl font-black">SALVA NUOVA VERSIONE</DialogTitle>
-                    <DialogDescription className="font-bold">Dai un nome a questa versione per ritrovarla facilmente in futuro.</DialogDescription>
+                    <DialogTitle className="text-lg font-semibold tracking-tight">Salva Nuova Versione</DialogTitle>
+                    <DialogDescription className="text-sm">Dai un nome a questa versione per ritrovarla facilmente in futuro.</DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
                     <Input 
                         placeholder="Es: Versione Finale, Mix A, Backup Pre-Show..." 
                         value={newVersionName}
                         onChange={(e) => setNewVersionName(e.target.value)}
-                        className="h-12 font-bold text-lg"
+                        className="h-10 font-medium text-base rounded-lg bg-muted/50 border-border/50"
                     />
                 </div>
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsVersionDialogOpen(false)} className="font-bold">Annulla</Button>
+                    <Button variant="ghost" onClick={() => setIsVersionDialogOpen(false)} className="font-medium rounded-full">Annulla</Button>
                     <Button 
                         onClick={() => {
                             saveCurrentProject(false, true, newVersionName);
                             setIsVersionDialogOpen(false);
                             setNewVersionName('');
                         }} 
-                        className='font-black shadow-lg px-8'
+                        className='font-medium shadow-md px-6 rounded-full'
                         disabled={!newVersionName.trim()}
                     >
-                        CONFERMA SALVATAGGIO
+                        Conferma Salvataggio
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -422,9 +422,9 @@ export default function ProjectPage() {
           <VersionHistory projectId={projectId} onRestore={handleRestoreVersion} />
 
           <Dialog open={isPdfDialogOpen} onOpenChange={setIsPdfDialogOpen}>
-            <DialogTrigger asChild><Button size="lg" variant="outline" className='font-bold shadow-sm h-11'><Copy className="mr-2 h-5 w-5" /> ESPORTA PDF</Button></DialogTrigger>
-            <DialogContent className='shadow-2xl border-2'>
-                <DialogHeader><DialogTitle className="text-xl font-black">CONFIGURA ESPORTAZIONE PDF</DialogTitle></DialogHeader>
+            <DialogTrigger asChild><Button size="lg" variant="outline" className='font-medium shadow-sm h-10 rounded-full border-border/50 hover:bg-muted/50 transition-colors'><Copy className="mr-2 h-4 w-4" /> Esporta PDF</Button></DialogTrigger>
+            <DialogContent className='shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl'>
+                <DialogHeader><DialogTitle className="text-lg font-semibold tracking-tight">Configura Esportazione PDF</DialogTitle></DialogHeader>
                 <div className="grid grid-cols-2 gap-4 py-6">
                     {sections.map(s => (
                         <div key={s.id} className="flex items-center space-x-3 bg-muted/30 p-3 rounded-xl border transition-colors hover:bg-muted/50">
@@ -433,13 +433,13 @@ export default function ProjectPage() {
                                 checked={pdfExportSections.includes(s.id)} 
                                 onCheckedChange={(c) => setPdfExportSections(p => !!c ? [...p, s.id] : p.filter(id => id !== s.id))} 
                             />
-                            <label htmlFor={`pdf-${s.id}`} className="text-sm font-bold cursor-pointer uppercase tracking-tight">{s.label}</label>
+                            <label htmlFor={`pdf-${s.id}`} className="text-sm font-medium cursor-pointer tracking-tight">{s.label}</label>
                         </div>
                     ))}
                 </div>
                 <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsPdfDialogOpen(false)} className="font-bold">Annulla</Button>
-                    <Button onClick={handleGeneratePdf} className='font-black shadow-lg px-8'>GENERA PDF</Button>
+                    <Button variant="ghost" onClick={() => setIsPdfDialogOpen(false)} className="font-medium rounded-full">Annulla</Button>
+                    <Button onClick={handleGeneratePdf} className='font-medium shadow-md px-6 rounded-full'>Genera PDF</Button>
                 </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -455,18 +455,18 @@ export default function ProjectPage() {
         </div>
       </main>
       <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
-        <AlertDialogContent className="shadow-2xl border-2">
+        <AlertDialogContent className="shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl">
             <AlertDialogHeader>
-                <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
-                    <Info className="h-8 w-8 text-amber-600" />
+                <div className="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
+                    <Info className="h-6 w-6 text-amber-500" />
                 </div>
-                <AlertDialogTitle className="text-2xl font-black">MODIFICHE NON SALVATE</AlertDialogTitle>
-                <AlertDialogDescription className="font-bold text-lg">Vuoi salvare le modifiche prima di uscire? Le modifiche non salvate andranno perse definitivamente.</AlertDialogDescription>
+                <AlertDialogTitle className="text-lg font-semibold tracking-tight">Modifiche non salvate</AlertDialogTitle>
+                <AlertDialogDescription className="font-normal text-sm text-muted-foreground">Vuoi salvare le modifiche prima di uscire? Le modifiche non salvate andranno perse definitivamente.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="mt-6">
-                <AlertDialogCancel onClick={() => setShowExitDialog(false)} className="font-bold h-12">Annulla</AlertDialogCancel>
-                <Button variant="outline" onClick={() => router.push('/')} className="font-bold h-12">Esci senza salvare</Button>
-                <Button onClick={async () => { if (await saveCurrentProject(true)) router.push('/'); }} className="font-black h-12 shadow-lg bg-primary text-primary-foreground px-8">Salva e Esci</Button>
+                <AlertDialogCancel onClick={() => setShowExitDialog(false)} className="font-medium h-10 rounded-full">Annulla</AlertDialogCancel>
+                <Button variant="outline" onClick={() => router.push('/')} className="font-medium h-10 rounded-full border-border/50 hover:bg-muted/50">Esci senza salvare</Button>
+                <Button onClick={async () => { if (await saveCurrentProject(true)) router.push('/'); }} className="font-medium h-10 shadow-md bg-primary text-primary-foreground px-6 rounded-full">Salva ed Esci</Button>
             </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

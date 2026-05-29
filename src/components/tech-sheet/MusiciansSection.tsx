@@ -145,7 +145,7 @@ export default function MusiciansSection({ inputs, musicianGroups, setMusicianGr
 
     return (
         <Collapsible defaultOpen>
-            <Card className="transition-all duration-300">
+            <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
                 <CollapsibleTrigger asChild>
                     <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
                         <div className="flex items-center gap-4">

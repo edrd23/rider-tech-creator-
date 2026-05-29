@@ -40,7 +40,7 @@ const ParticipantMultiSelect: React.FC<{
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild><Button variant="outline" className="w-full justify-start text-sm font-normal"><Users className="mr-2 h-4 w-4" />{triggerText}</Button></DropdownMenuTrigger>
-            <DropdownMenuContent className="w-64 max-h-[300px] overflow-y-auto shadow-2xl border-2">
+            <DropdownMenuContent className="w-64 max-h-[300px] overflow-y-auto shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl">
                 {musicians.length > 0 && (
                     <>
                         <DropdownMenuLabel className="text-[10px] uppercase font-bold text-muted-foreground">Musicisti</DropdownMenuLabel>
@@ -138,7 +138,7 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="shadow-2xl border-2 max-w-md">
+            <DialogContent className="shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl max-w-md">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-xl font-bold">
                         {type === 'Travel' ? <Plane className="text-primary h-6 w-6" /> : <HotelIcon className="text-primary h-6 w-6" />}
@@ -150,12 +150,12 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
                         <div className="space-y-4">
                             <div className="flex justify-between items-center bg-muted/50 p-3 rounded-lg border">
                                 <div className="text-center flex-1">
-                                    <p className="text-[10px] uppercase font-black text-muted-foreground mb-1">Da</p>
+                                    <p className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground mb-1">Da</p>
                                     <p className="font-bold text-lg">{item.from || '---'}</p>
                                 </div>
                                 <div className="px-4 text-muted-foreground">→</div>
                                 <div className="text-center flex-1">
-                                    <p className="text-[10px] uppercase font-black text-muted-foreground mb-1">A</p>
+                                    <p className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground mb-1">A</p>
                                     <p className="font-bold text-lg">{item.to || '---'}</p>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
                             </div>
                             <Separator />
                             <div>
-                                <Label className="text-[10px] uppercase font-black text-muted-foreground block mb-2">Passeggeri</Label>
+                                <Label className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground block mb-2">Passeggeri</Label>
                                 <div className="flex flex-wrap gap-1.5">
                                     {getNames(item.musicianIds).map(name => <Badge key={name} variant="secondary" className="font-bold">{name}</Badge>)}
                                     {getNames(item.musicianIds).length === 0 && <span className="text-xs text-muted-foreground italic">Nessun passeggero associato</span>}
@@ -179,7 +179,7 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
                             </div>
                             {item.details && (
                                 <div>
-                                    <Label className="text-[10px] uppercase font-black text-muted-foreground block mb-1">Note Tecniche</Label>
+                                    <Label className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground block mb-1">Note Tecniche</Label>
                                     <p className="text-sm bg-muted/30 p-2 rounded border italic">{item.details}</p>
                                 </div>
                             )}
@@ -195,16 +195,16 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
                             </div>
                             <div className="grid grid-cols-2 gap-4 bg-muted/30 p-3 rounded-lg border">
                                 <div>
-                                    <p className="text-[10px] uppercase font-black text-muted-foreground">Check-in</p>
+                                    <p className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground">Check-in</p>
                                     <p className="font-bold">{item.checkIn || '---'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] uppercase font-black text-muted-foreground">Check-out</p>
+                                    <p className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground">Check-out</p>
                                     <p className="font-bold">{item.checkOut || '---'}</p>
                                 </div>
                             </div>
                             <div>
-                                <Label className="text-[10px] uppercase font-black text-muted-foreground block mb-2">Ospiti</Label>
+                                <Label className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground block mb-2">Ospiti</Label>
                                 <div className="flex flex-wrap gap-1.5">
                                     {getNames(item.musicianIds).map(name => <Badge key={name} variant="secondary" className="font-bold">{name}</Badge>)}
                                     {getNames(item.musicianIds).length === 0 && <span className="text-xs text-muted-foreground italic">Nessun ospite associato</span>}
@@ -212,7 +212,7 @@ const QuickViewDialog: React.FC<{ item: any, type: 'Travel' | 'Hotel', isOpen: b
                             </div>
                             {item.notes && (
                                 <div>
-                                    <Label className="text-[10px] uppercase font-black text-muted-foreground block mb-1">Note</Label>
+                                    <Label className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground block mb-1">Note</Label>
                                     <p className="text-sm bg-muted/30 p-2 rounded border italic">{item.notes}</p>
                                 </div>
                             )}
@@ -270,7 +270,7 @@ const LogisticsSection: React.FC<LogisticsSectionProps> = ({ logistics, setLogis
     
     return (
         <Collapsible defaultOpen>
-            <Card className="transition-all duration-300">
+            <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
                 <CollapsibleTrigger asChild>
                     <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
                         <div className="flex items-center gap-4">
@@ -435,7 +435,7 @@ const LogisticsSection: React.FC<LogisticsSectionProps> = ({ logistics, setLogis
             </Card>
             
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogContent className="shadow-2xl border-2 max-w-lg">
+                <DialogContent className="shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl max-w-lg">
                     <DialogHeader><DialogTitle className="text-xl font-bold">{dialogTitle}</DialogTitle></DialogHeader>
                     {dialogContent}
                 </DialogContent>

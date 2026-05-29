@@ -56,7 +56,7 @@ const LayoutOptimizerSection: React.FC<LayoutOptimizerSectionProps> = ({ inputs,
   return (
     <>
       <Collapsible defaultOpen>
-        <Card>
+        <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
           <CollapsibleTrigger asChild>
             <CardHeader className="pb-4 flex-row items-center justify-between cursor-pointer group">
               <div className="flex items-center gap-4">

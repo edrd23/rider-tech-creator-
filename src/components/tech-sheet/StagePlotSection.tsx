@@ -156,11 +156,11 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
             </div>
             <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 6px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
                 <div className="flex flex-col items-center bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-sm border">
-                    <span className="font-bold text-[10px] whitespace-nowrap">
+                    <span className="font-semibold text-[10px] whitespace-nowrap">
                         {element.label}
                     </span>
                     {finalMixName && (
-                        <span className="text-[9px] text-primary font-black whitespace-nowrap uppercase">
+                        <span className="text-[9px] text-primary font-bold whitespace-nowrap tracking-wider uppercase">
                             {finalMixName}
                         </span>
                     )}
@@ -295,7 +295,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
 
     return (
         <Collapsible defaultOpen>
-            <Card ref={sectionRef} className={cn("transition-all duration-300", isFullscreen && "p-8 bg-background overflow-auto")}>
+            <Card ref={sectionRef} className={cn("transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm", isFullscreen && "p-8 bg-background overflow-auto")}>
                 <CollapsibleTrigger asChild>
                     <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
                         <div className="flex items-center gap-4">
@@ -312,7 +312,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 variant="outline" 
                                 size="sm" 
                                 onClick={toggleFullScreen} 
-                                className="h-9 font-black shadow-sm px-4 uppercase tracking-tighter text-[10px] bg-secondary/50 hover:bg-secondary border-2 border-primary/20 transition-all hidden sm:flex"
+                                className="h-9 font-medium shadow-sm px-4 text-sm bg-secondary/50 hover:bg-secondary border border-border/50 rounded-full transition-all hidden sm:flex"
                             >
                                 {isFullscreen ? <Minimize2 className="mr-2 h-3 w-3" /> : <Maximize2 className="mr-2 h-3 w-3" />}
                                 {isFullscreen ? 'Chiudi' : 'Full Screen'}
@@ -401,7 +401,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <div className="space-y-3 overflow-y-auto pr-1">
                                         {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
                                             <div key={cat} className="space-y-1">
-                                                <Label className="text-[7px] font-black uppercase text-muted-foreground/60">{cat}</Label>
+                                                <Label className="text-[8px] font-medium tracking-wider uppercase text-muted-foreground">{cat}</Label>
                                                 <div className="grid grid-cols-1 gap-1">
                                                     {legendItems.filter(i => i.category === cat).map(i => (
                                                         <div 
@@ -484,7 +484,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             />
                                         ))}
                                     </div>
-                                    <div className="bg-yellow-400 text-yellow-900 font-black text-center py-2 text-[10px] uppercase tracking-[0.2em] border-t-2 border-yellow-600 shadow-lg">Front of House</div>
+                                    <div className="bg-yellow-500/10 text-yellow-500 font-medium text-center py-2 text-[11px] uppercase tracking-widest border-t border-yellow-500/20 backdrop-blur-sm shadow-sm">Front of House</div>
                                 </div>
                             </div>
                         </div>
@@ -493,9 +493,9 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
             </Card>
             <Dialog open={editingElementId !== null} onOpenChange={o => !o && setEditingElementId(null)}>
               <DialogContent className="shadow-2xl border-2 max-w-sm">
-                <DialogHeader><DialogTitle className="font-black">MODIFICHE ELEMENTO</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle className="font-semibold tracking-tight">Modifica Elemento</DialogTitle></DialogHeader>
                 <div className="py-6 space-y-4">
-                    <Label className="text-[10px] uppercase font-black text-muted-foreground">Etichetta Visibile</Label>
+                    <Label className="text-[10px] uppercase font-medium tracking-wider text-muted-foreground">Etichetta Visibile</Label>
                     <Input 
                         className="h-11 font-bold"
                         value={editText} 
@@ -506,7 +506,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                 </div>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setEditingElementId(null)} className="font-bold">Annulla</Button>
-                    <Button onClick={() => { onUpdateElement(editingElementId!, { label: editText }); setEditingElementId(null); }} className="font-black shadow-sm px-8">SALVA</Button>
+                    <Button onClick={() => { onUpdateElement(editingElementId!, { label: editText }); setEditingElementId(null); }} className="font-medium shadow-md px-6 rounded-full">Salva</Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>

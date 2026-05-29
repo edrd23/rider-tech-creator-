@@ -145,7 +145,7 @@ const InputRow = React.memo(({ input, musicianGroups, iemMixes, onUpdate, onRemo
             <div className="flex justify-between items-center">
                 <Label className='text-[10px] uppercase font-bold text-muted-foreground'>Nome Canale</Label>
                 {input.phantom_48v && (
-                    <Badge variant="outline" className="h-4 px-1 text-[7px] border-amber-500 text-amber-600 bg-amber-50 font-black tracking-tighter">+48V</Badge>
+                    <Badge variant="outline" className="h-4 px-1 text-[8px] border-amber-500/50 text-amber-600 bg-amber-500/10 font-semibold tracking-tight">+48V</Badge>
                 )}
             </div>
             <Input placeholder="Kick, Vocal..." value={input.name} onChange={e => onUpdate({ ...input, name: e.target.value })} className="h-9 font-medium" />
@@ -312,7 +312,7 @@ const InputListSection: React.FC<InputListSectionProps> = ({ inputs, setInputs, 
 
   return (
     <Collapsible defaultOpen>
-      <Card className="transition-all duration-300">
+      <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
         <CollapsibleTrigger asChild>
             <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
                 <div className="flex items-center gap-4">
@@ -330,7 +330,7 @@ const InputListSection: React.FC<InputListSectionProps> = ({ inputs, setInputs, 
                     </Button>
                     <Popover open={openQuickAdd} onOpenChange={setOpenQuickAdd}>
                         <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
-                            <Button variant="outline" className="font-black h-10 px-6 shadow-2xl uppercase tracking-widest text-[10px] bg-secondary/50 hover:bg-secondary border-2 border-primary/20 transition-all">
+                            <Button variant="outline" className="font-medium h-10 px-6 shadow-sm rounded-full text-sm hover:bg-muted/50 border-border/50 transition-all">
                                 <Sparkles className="mr-2 h-4 w-4" /> Aggiungi Rapido
                             </Button>
                         </PopoverTrigger>
@@ -358,12 +358,12 @@ const InputListSection: React.FC<InputListSectionProps> = ({ inputs, setInputs, 
                                                     </AlertDialogTrigger>
                                                     <AlertDialogContent className="shadow-2xl border-2">
                                                         <AlertDialogHeader>
-                                                            <AlertDialogTitle className="font-black uppercase">Rimuovere dai preferiti?</AlertDialogTitle>
+                                                            <AlertDialogTitle className="font-semibold tracking-tight">Rimuovere dai preferiti?</AlertDialogTitle>
                                                             <AlertDialogDescription className="font-bold">Stai per eliminare lo strumento "{instrument.name}" dalla tua libreria globale.</AlertDialogDescription>
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
                                                             <AlertDialogCancel className="font-bold">Annulla</AlertDialogCancel>
-                                                            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-black" onClick={() => onDeleteFavorite(instrument)}>Elimina</AlertDialogAction>
+                                                            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium rounded-full" onClick={() => onDeleteFavorite(instrument)}>Elimina</AlertDialogAction>
                                                         </AlertDialogFooter>
                                                     </AlertDialogContent>
                                                 </AlertDialog>

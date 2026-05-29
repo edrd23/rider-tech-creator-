@@ -93,7 +93,7 @@ export async function exportToPdf(data: ExportData) {
 
   // Override addPage to automatically add background
   const originalAddPage = doc.addPage.bind(doc);
-  doc.addPage = function (...args) {
+  doc.addPage = function (this: any, ...args: any[]) {
     originalAddPage(...args);
     addPageBackground();
     return this;
@@ -352,7 +352,7 @@ export async function exportToPdf(data: ExportData) {
   }
 
   // Final touches: add headers and footers to all pages
-  const totalPages = doc.internal.getNumberOfPages();
+  const totalPages = (doc.internal as any).getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     addHeader(i);

@@ -27,52 +27,45 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 
-const STRAIGHT_STAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M8 22h8"/><path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 14v-4"/></svg>`;
-const BOOM_STAND_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8M12 16v6M12 16c2 0 3.5-1.5 3.5-3.5V10"/><circle cx="12" cy="10" r="1"/><path d="M17 5l-9 4M15 10c0-2.5-2-4.5-4.5-4.5L9 6"/></svg>`;
+const STAND_STRAIGHT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M8 22h8"/><path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 14v-4"/></svg>`;
+const STAND_BOOM_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8M12 16v6M12 16c2 0 3.5-1.5 3.5-3.5V10"/><circle cx="12" cy="10" r="1"/><path d="M17 5l-9 4M15 10c0-2.5-2-4.5-4.5-4.5L9 6"/></svg>`;
 const STAGE_BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01M17 12h.01"/></svg>`;
 const DI_BOX_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="6" rx="1"/><path d="M8 9V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M14 15v2h-4v-2"/></svg>`;
 const AMP_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="10" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="18"/><circle cx="16" cy="16" r="1.5"/><circle cx="8" cy="16" r="1.5"/></svg>`;
+const WEDGE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="4,20 20,20 16,4 8,4" /></svg>`;
+const DRUM_FILL_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="14" width="20" height="8" /><polygon points="4,14 20,14 16,2 8,2" /></svg>`;
+const MIXER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="1"/><line x1="6" y1="8" x2="6" y2="16"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="18" y1="8" x2="18" y2="16"/><circle cx="6" cy="14" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="18" cy="12" r="1"/></svg>`;
+const MIC_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 7l10 10M17 7L7 17"/></svg>`;
+const DRUM_KIT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="16" r="6"/><circle cx="8" cy="10" r="3"/><circle cx="16" cy="10" r="3"/><circle cx="5" cy="5" r="4"/><circle cx="19" cy="5" r="4"/></svg>`;
+const KEYS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 18v-5M10 18v-5M14 18v-5M18 18v-5"/></svg>`;
+const GUITAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M10 8c-2 2-3 5-3 8 0 4 3 6 5 6s5-2 5-6c0-3-1-6-3-8V2h-4z"/><circle cx="12" cy="16" r="2"/></svg>`;
+const HORNS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="6"/><path d="M16 12h4l2-4v8l-2-4"/></svg>`;
+const MUSICIAN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M6 21c0-4 3-7 6-7s6 3 6 7"/></svg>`;
+const POWER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M13 8l-4 5h5l-3 5"/></svg>`;
+const GENERIC_INST_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`;
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
-    // Monitor wedge: ~70cm wide, 50cm deep (real wedge footprint)
-    { category: '🎚️ Audio', symbol: '🔈', label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Drum Fill: ~80cm wide, 60cm deep
-    { category: '🎚️ Audio', symbol: '🔊', label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Stage Box: ~40cm wide, 25cm deep — small but icon stays legible (isSmall keeps min render)
+    { category: '🎚️ Audio', symbol: WEDGE_SVG, label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: DRUM_FILL_SVG, label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', isSmall: true, size: { width: 0.4, height: 0.25 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // DI Box: ~20cm wide, 15cm deep — icon only
     { category: '🎚️ Audio', symbol: DI_BOX_SVG, label: 'DI Box', isSmall: true, size: { width: 0.3, height: 0.2 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Bass amp (4×10 cabinet): ~70cm wide, 50cm deep
     { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp Basso', size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Guitar amp (2×12 combo): ~65cm wide, 45cm deep
     { category: '🎚️ Audio', symbol: AMP_SVG, label: 'Amp GT', size: { width: 0.65, height: 0.45 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Stage mixer / small rack: ~100cm wide, 60cm deep
-    { category: '🎚️ Audio', symbol: '🎛️', label: 'Mixer', size: { width: 1.0, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Mic stand (straight): ~25cm footprint icon
-    { category: '🎙️ Aste Mic', symbol: STRAIGHT_STAND_SVG, label: 'Dritta', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Mic stand (boom/giraffa): ~30cm footprint icon
-    { category: '🎙️ Aste Mic', symbol: BOOM_STAND_SVG, label: 'Giraffa', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Power outlet: small icon
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Power box 32A: ~50cm wide, 30cm deep
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 32', isSmall: true, size: { width: 0.5, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    // Power box 64A: ~60cm wide, 35cm deep
-    { category: '⚡ Elettrica', symbol: '🔌', label: 'Power Box 64', isSmall: true, size: { width: 0.6, height: 0.35 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎚️ Audio', symbol: MIXER_SVG, label: 'Mixer', size: { width: 1.0, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎙️ Aste Mic', symbol: STAND_STRAIGHT_SVG, label: 'Dritta', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🎙️ Aste Mic', symbol: STAND_BOOM_SVG, label: 'Giraffa', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: POWER_SVG, label: 'Power', isSmall: true, size: { width: 0.3, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: POWER_SVG, label: 'Power Box 32', isSmall: true, size: { width: 0.5, height: 0.3 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '⚡ Elettrica', symbol: POWER_SVG, label: 'Power Box 64', isSmall: true, size: { width: 0.6, height: 0.35 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
 ];
 
 const INPUT_LEGEND_MAP = [
-    // Vocalist/singer: ~70cm wide, 50cm deep (person + stand footprint)
-    { keywords: ['vocal', 'voce', 'coro', 'singer', 'cantante'], symbol: '🎤', size: { width: 0.7, height: 0.5 } },
-    // Electric guitar player: ~70cm wide, 50cm deep
-    { keywords: ['guitar', 'chitarra', 'lead guitar', 'rhythm guitar'], symbol: '🎸', size: { width: 0.7, height: 0.5 } },
-    // Bass player: ~70cm wide, 50cm deep
-    { keywords: ['bass', 'basso'], symbol: '🎸', size: { width: 0.7, height: 0.5 } },
-    // Grand piano / keys rig: 140cm wide, 60cm deep
-    { keywords: ['keys', 'tastiera', 'piano', 'synth', 'organ', 'organo', 'hammond', 'leslie'], symbol: '🎹', size: { width: 1.4, height: 0.6 } },
-    // Horns player (standing): ~70cm wide, 50cm deep
-    { keywords: ['sax', 'tromba', 'trombone', 'fiati', 'trumpet', 'horn', 'baritone', 'alto', 'tenor'], symbol: '🎺', size: { width: 0.7, height: 0.5 } },
-    // Drum kit: 150cm wide, 120cm deep (kick+toms+cymbals footprint)
-    { keywords: ['drum', 'batteria', 'kick', 'snare', 'hi-hat', 'hihat', 'overhead', 'tom', 'floor tom', 'ride'], symbol: '🥁', size: { width: 1.5, height: 1.2 } },
+    { keywords: ['vocal', 'voce', 'coro', 'singer', 'cantante'], symbol: MIC_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['guitar', 'chitarra', 'lead guitar', 'rhythm guitar'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['bass', 'basso'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['keys', 'tastiera', 'piano', 'synth', 'organ', 'organo', 'hammond', 'leslie'], symbol: KEYS_SVG, size: { width: 1.4, height: 0.6 } },
+    { keywords: ['sax', 'tromba', 'trombone', 'fiati', 'trumpet', 'horn', 'baritone', 'alto', 'tenor'], symbol: HORNS_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['drum', 'batteria', 'kick', 'snare', 'hi-hat', 'hihat', 'overhead', 'tom', 'floor tom', 'ride'], symbol: DRUM_KIT_SVG, size: { width: 1.5, height: 1.2 } },
 ];
 
 const ColorPalettePopover = ({ onColorChange, children }: any) => {
@@ -107,8 +100,8 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
 
     const displaySymbol = React.useMemo(() => {
         const label = (element.label || '').toLowerCase();
-        if (label.includes('vocal') || label.includes('voce')) return '🎙️';
-        if (element.type === 'musician') return '👤';
+        if (label.includes('vocal') || label.includes('voce')) return MIC_SVG;
+        if (element.type === 'musician') return MUSICIAN_SVG;
         return element.symbol;
     }, [element.type, element.label, element.symbol]);
 
@@ -212,7 +205,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
 
         (musicianGroups || []).forEach((g: any) => {
             add({ 
-                category: '🧑‍🎤 Band', symbol: '👤', label: g.name, 
+                category: '🧑‍🎤 Band', symbol: MUSICIAN_SVG, label: g.name, 
                 // Person footprint: 70cm wide, 50cm deep
                 size: { width: 0.7, height: 0.5 }, type: 'musician', 
                 musicianId: g.id, color: g.color, isSmall: false, isGroup: false, groupKeywords: null 
@@ -222,7 +215,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         (inputs || []).forEach((i: any) => {
             if (!i.name) return;
             const labelLower = i.name.toLowerCase();
-            let symbol = '🎵';
+            let symbol = GENERIC_INST_SVG;
             let size = { width: 0.6, height: 0.6 };
 
             for (const map of INPUT_LEGEND_MAP) {

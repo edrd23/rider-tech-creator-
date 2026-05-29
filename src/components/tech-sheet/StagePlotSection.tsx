@@ -121,9 +121,9 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
         >
             <div className={cn("element-3d w-full h-full", is3dView && "[transform-style:preserve-3d]")} style={{'--width': `${widthPx}px`} as any}>
               <div 
-                className="face front flex items-center justify-center shadow-lg rounded-md border border-black/10" 
+                className="face front flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-lg border border-white/20 backdrop-blur-md transition-all group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)]" 
                 style={{ 
-                    backgroundColor: element.color || 'hsl(var(--card))', 
+                    backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
                     color: element.color ? 'white' : 'currentColor', 
                     fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
                 }}
@@ -154,13 +154,13 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     <Trash2 className="h-3 w-3" />
                  </Button>
             </div>
-            <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 6px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
-                <div className="flex flex-col items-center bg-background/80 backdrop-blur-sm px-2 py-1 rounded shadow-sm border">
-                    <span className="font-semibold text-[10px] whitespace-nowrap">
+            <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 8px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
+                <div className="flex flex-col items-center bg-card/90 backdrop-blur-md px-2.5 py-1 rounded-full shadow-lg border border-border/50">
+                    <span className="font-semibold text-[10px] whitespace-nowrap tracking-wide">
                         {element.label}
                     </span>
                     {finalMixName && (
-                        <span className="text-[9px] text-primary font-bold whitespace-nowrap tracking-wider uppercase">
+                        <span className="text-[8px] text-primary font-bold whitespace-nowrap tracking-widest uppercase mt-0.5">
                             {finalMixName}
                         </span>
                     )}
@@ -325,9 +325,12 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                     <CardContent>
-                        <div className="bg-muted/50 rounded-xl p-3 mb-6 flex flex-wrap items-center justify-center gap-6 border shadow-inner">
-                            <div className="flex items-center gap-2">
-                                <Label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1"><MoveHorizontal className="h-3 w-3"/> Larghezza (m)</Label>
+                        <div className="bg-card/40 backdrop-blur-md rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4 border border-border/50 shadow-sm relative overflow-hidden">
+                            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5 opacity-50 pointer-events-none"></div>
+                            
+                            <div className="flex flex-wrap items-center gap-6 relative z-10">
+                                <div className="flex items-center gap-2">
+                                    <Label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1"><MoveHorizontal className="h-3 w-3"/> Larghezza (m)</Label>
                                 <Input 
                                     type="number" step="0.5" 
                                     className="w-20 h-8 font-bold" 
@@ -390,8 +393,9 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     </TooltipTrigger>
                                     <TooltipContent>Vista 3D</TooltipContent>
                                 </Tooltip>
-                              </div>
-                            </TooltipProvider>
+                                </div>
+                              </TooltipProvider>
+                            </div>
                         </div>
 
                         <div ref={layoutContainerRef} className="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6">
@@ -404,12 +408,12 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 <Label className="text-[8px] font-medium tracking-wider uppercase text-muted-foreground">{cat}</Label>
                                                 <div className="grid grid-cols-1 gap-1">
                                                     {legendItems.filter(i => i.category === cat).map(i => (
-                                                        <div 
-                                                            key={i.label} 
-                                                            draggable 
-                                                            onDragStart={e => e.dataTransfer.setData('application/json', JSON.stringify(i))} 
-                                                            className="flex items-center gap-1.5 p-1 rounded-md border bg-card cursor-grab text-[10px] hover:border-primary/50 hover:shadow-sm transition-all active:cursor-grabbing group"
-                                                        >
+                                                            <div 
+                                                                key={i.label} 
+                                                                draggable 
+                                                                onDragStart={e => e.dataTransfer.setData('application/json', JSON.stringify(i))} 
+                                                                className="flex items-center gap-2 p-1.5 rounded-lg border border-border/50 bg-card/50 backdrop-blur-sm cursor-grab text-[10px] hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 active:cursor-grabbing group"
+                                                            >
                                                             <div 
                                                                 className="text-xs w-5 h-5 flex items-center justify-center rounded-sm group-hover:bg-primary/10 transition-colors shrink-0"
                                                                 style={{ backgroundColor: i.color ? `${i.color}20` : undefined }}
@@ -450,7 +454,11 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 >
                                     <div 
                                         ref={designerAreaRef} 
-                                        className={cn("relative bg-background/50 border-2 border-dashed flex-grow transition-colors", isStageLocked ? "cursor-default" : "cursor-crosshair hover:bg-primary/5")} 
+                                        className={cn(
+                                            "relative flex-grow transition-colors overflow-hidden", 
+                                            isStageLocked ? "cursor-default" : "cursor-crosshair",
+                                            "bg-[linear-gradient(to_right,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] bg-[size:24px_24px] bg-background/80"
+                                        )} 
                                         onDrop={e => {
                                             e.preventDefault(); 
                                             const data = e.dataTransfer.getData('application/json'); 
@@ -484,7 +492,14 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             />
                                         ))}
                                     </div>
-                                    <div className="bg-yellow-500/10 text-yellow-500 font-medium text-center py-2 text-[11px] uppercase tracking-widest border-t border-yellow-500/20 backdrop-blur-sm shadow-sm">Front of House</div>
+                                    <div className="bg-card/80 text-muted-foreground font-semibold text-center py-2.5 text-[10px] uppercase tracking-[0.3em] border-t border-border/50 backdrop-blur-md shadow-[inset_0_4px_10px_rgba(0,0,0,0.05)] relative overflow-hidden">
+                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>
+                                        <span className="relative z-10 flex items-center justify-center gap-3">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
+                                            Front of House
+                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

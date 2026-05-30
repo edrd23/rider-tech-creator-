@@ -113,13 +113,18 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
         return element.symbol;
     }, [element.type, element.label, element.symbol]);
 
-    const depthPx = element.type === 'riser' ? 15 : 30;
     const isRiser = element.type === 'riser';
+    const depthPx = isRiser ? 14 : 28;
+    const baseColor = element.color || (isRiser ? '#334155' : '#1e293b');
+    const topStyle: React.CSSProperties = { backgroundColor: baseColor, filter: 'brightness(1.15)' };
+    const rightFaceStyle: React.CSSProperties = { backgroundColor: baseColor, filter: 'brightness(0.7)' };
+    const bottomFaceStyle: React.CSSProperties = { backgroundColor: baseColor, filter: 'brightness(0.55)' };
+
 
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
+            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20")} 
             style={{ 
                 left: `${element.x}%`, 
                 top: `${element.y}%`, 
@@ -130,23 +135,23 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
         >
             {is3dView ? (
-                <div className="w-full h-full relative" style={{ transformStyle: 'preserve-3d' }}>
-                    {/* Shadow / Bottom Face */}
-                    <div className="absolute inset-0 bg-black/40 blur-sm" style={{ transform: 'translateZ(-1px)' }} />
-                    
-                    {/* Top Face */}
-                    <div className={cn(
-                             "absolute inset-0 flex flex-col items-center justify-center border border-white/20",
-                             isRiser ? "rounded-sm" : "rounded-lg"
-                         )}
-                         style={{ 
-                             transform: `translateZ(${depthPx}px)`, 
-                             backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'),
-                             color: element.color ? 'white' : 'currentColor',
-                             fontSize: isRiser ? `${Math.min(widthPx, heightPx) * 0.15}px` : `${Math.min(widthPx, heightPx) * 0.4}px`
-                         }}>
+                // Isometric 3D box using pure CSS skew/translate (avoids CSS 3D nesting limitations)
+                <div className="absolute inset-0" style={{ isolation: 'isolate' }}>
+                    {/* === TOP FACE === */}
+                    <div
+                        className={cn("absolute flex items-center justify-center overflow-hidden border border-white/30", isRiser ? "rounded-sm" : "rounded-md")}
+                        style={{
+                            ...topStyle,
+                            width: `${widthPx}px`,
+                            height: `${heightPx}px`,
+                            top: 0,
+                            left: 0,
+                            color: 'white',
+                            fontSize: isRiser ? `${Math.min(widthPx, heightPx) * 0.15}px` : `${Math.min(widthPx, heightPx) * 0.4}px`
+                        }}
+                    >
                         {isRiser ? (
-                            <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
+                            <span className="opacity-70 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight px-1">
                                 {element.label}
                             </span>
                         ) : isSvg(displaySymbol) ? (
@@ -155,18 +160,52 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                             <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                         )}
                     </div>
-                    {/* Front Face */}
-                    <div className="absolute left-0 bottom-0 w-full origin-bottom border border-white/10"
-                         style={{ height: `${depthPx}px`, transform: 'rotateX(-90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.7)' }} />
-                    {/* Back Face */}
-                    <div className="absolute left-0 top-0 w-full origin-top border border-white/10"
-                         style={{ height: `${depthPx}px`, transform: 'rotateX(90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.5)' }} />
-                    {/* Left Face */}
-                    <div className="absolute left-0 top-0 h-full origin-left border border-white/10"
-                         style={{ width: `${depthPx}px`, transform: 'rotateY(-90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.8)' }} />
-                    {/* Right Face */}
-                    <div className="absolute right-0 top-0 h-full origin-right border border-white/10"
-                         style={{ width: `${depthPx}px`, transform: 'rotateY(90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.6)' }} />
+
+                    {/* === RIGHT FACE (bottom of the element in 3D view since stage is tilted) === */}
+                    <div
+                        className="absolute border border-white/10 border-t-0"
+                        style={{
+                            ...rightFaceStyle,
+                            width: `${widthPx}px`,
+                            height: `${depthPx}px`,
+                            top: `${heightPx - 1}px`,
+                            left: 0,
+                        }}
+                    />
+                    {/* === LEFT FACE (right side of the element) === */}
+                    <div
+                        className="absolute border border-white/10 border-l-0"
+                        style={{
+                            ...bottomFaceStyle,
+                            width: `${depthPx}px`,
+                            height: `${heightPx}px`,
+                            top: 0,
+                            left: `${widthPx - 1}px`,
+                        }}
+                    />
+                    {/* Corner filler */}
+                    <div
+                        className="absolute border border-white/5"
+                        style={{
+                            ...bottomFaceStyle,
+                            filter: 'brightness(0.45)',
+                            width: `${depthPx}px`,
+                            height: `${depthPx}px`,
+                            top: `${heightPx - 1}px`,
+                            left: `${widthPx - 1}px`,
+                        }}
+                    />
+                    {/* Drop shadow beneath the box */}
+                    <div
+                        className="absolute rounded-full blur-md opacity-40 pointer-events-none"
+                        style={{
+                            backgroundColor: '#000',
+                            width: `${widthPx * 0.9}px`,
+                            height: `${depthPx * 0.6}px`,
+                            top: `${heightPx + depthPx}px`,
+                            left: `${widthPx * 0.05}px`,
+                        }}
+                    />
                 </div>
             ) : (
                 <div 
@@ -551,11 +590,16 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 </div>
                             </div>
                             )}
-                            <div className={cn("relative transition-all duration-500", is3dView && "[perspective:2000px]")}>
+                            <div style={is3dView ? { perspective: '2000px', paddingBottom: '80px' } : {}} className="transition-all duration-500">
                                 <div 
                                     id="stage-plot-render-area" 
-                                    className={cn("relative bg-card rounded-xl shadow-2xl border-2 overflow-hidden flex flex-col mx-auto transition-transform duration-700", is3dView && "[transform-style:preserve-3d] [transform:rotateX(55deg)]")} 
-                                    style={{ width: `${stageSettings.width * stageSettings.scale}px`, height: `${stageSettings.depth * stageSettings.scale}px`, maxWidth: '100%' }}
+                                    className={cn("relative bg-card rounded-xl shadow-2xl border-2 flex flex-col mx-auto transition-transform duration-700", is3dView ? "overflow-visible" : "overflow-hidden")}
+                                    style={{ 
+                                        width: `${stageSettings.width * stageSettings.scale}px`, 
+                                        height: `${stageSettings.depth * stageSettings.scale}px`, 
+                                        maxWidth: '100%',
+                                        ...(is3dView ? { transform: 'rotateX(52deg)', transformStyle: 'preserve-3d', transformOrigin: 'top center', boxShadow: '0 80px 120px -20px rgba(0,0,0,0.8), 0 40px 60px -10px rgba(0,0,0,0.5)' } : {})
+                                    }}
                                 >
                                     <div 
                                         ref={designerAreaRef} 

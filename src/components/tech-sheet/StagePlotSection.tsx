@@ -179,7 +179,7 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     </Button>
                 </div>
             )}
-            {element.type !== 'riser' && (
+            {element.type !== 'riser' && !is3dView && (
                 <div className="absolute flex flex-col items-center pointer-events-none transition-all duration-300" style={{ top: `calc(100% + 12px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
                     <div className="flex flex-col items-center bg-background/95 backdrop-blur-xl px-3 py-1.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 ring-1 ring-black/5">
                         <span className="font-bold text-[10px] whitespace-nowrap tracking-wider text-foreground drop-shadow-sm">
@@ -311,10 +311,10 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
     };
 
     React.useEffect(() => {
-        // When stage is tilted rotateX(52deg) in 3D view, the visual Y axis is compressed by cos(52deg).
-        // Mouse delta in screen Y must be divided by cos(angle) to get the correct stage-local Y delta.
-        const TILT_ANGLE_RAD = 52 * Math.PI / 180;
-        const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.624
+        // Tilt angle: 28deg gives realistic "front of stage from audience" perspective.
+        // Y axis is compressed by cos(28deg) ≈ 0.883, so mouse delta must be divided by that.
+        const TILT_ANGLE_RAD = 28 * Math.PI / 180;
+        const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.133
 
         const handleMove = (e: MouseEvent) => {
             if (dragActionRef.current.type !== 'dragging' || !designerAreaRef.current) return;
@@ -520,7 +520,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 </div>
                             </div>
                             )}
-                            <div style={is3dView ? { perspective: '2000px', paddingBottom: '80px' } : {}} className="transition-all duration-500">
+                            <div style={is3dView ? { perspective: '1400px', paddingTop: '60px', paddingBottom: '20px' } : {}} className="transition-all duration-500">
                                 <div 
                                     id="stage-plot-render-area" 
                                     className={cn("relative bg-card rounded-xl shadow-2xl border-2 flex flex-col mx-auto transition-transform duration-700", is3dView ? "overflow-visible" : "overflow-hidden")}
@@ -528,7 +528,12 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         width: `${stageSettings.width * stageSettings.scale}px`, 
                                         height: `${stageSettings.depth * stageSettings.scale}px`, 
                                         maxWidth: '100%',
-                                        ...(is3dView ? { transform: 'rotateX(52deg)', transformStyle: 'preserve-3d', transformOrigin: 'top center', boxShadow: '0 80px 120px -20px rgba(0,0,0,0.8), 0 40px 60px -10px rgba(0,0,0,0.5)' } : {})
+                                        ...(is3dView ? { 
+                                            transform: 'rotateX(28deg)', 
+                                            transformStyle: 'preserve-3d', 
+                                            transformOrigin: 'bottom center', 
+                                            boxShadow: '0 -20px 60px -10px rgba(0,0,0,0.4), 0 40px 80px -10px rgba(0,0,0,0.8)' 
+                                        } : {})
                                     }}
                                 >
                                     <div 
@@ -547,7 +552,13 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             boxShadow: 'inset 0 0 60px rgba(0,0,0,0.1)',
                                             border: '4px solid hsl(var(--muted-foreground)/0.15)',
                                             borderBottomWidth: '12px',
-                                            borderBottomColor: 'hsl(var(--muted-foreground)/0.3)'
+                                            borderBottomColor: 'hsl(var(--muted-foreground)/0.3)',
+                                            // In 3D mode: dark gradient top→bottom to simulate depth/lighting on stage floor
+                                            ...(is3dView ? {
+                                                background: snapToGrid
+                                                    ? 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%), repeating-linear-gradient(to right, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageSettings.scale * 2) + 'px), repeating-linear-gradient(to bottom, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageSettings.scale * 2) + 'px)'
+                                                    : 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%)',
+                                            } : {})
                                         }}
                                         onDrop={isReadOnly ? undefined : e => {
                                             e.preventDefault(); 
@@ -555,9 +566,9 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             if (!data || !designerAreaRef.current) return;
                                             const item = JSON.parse(data); 
                                             const rect = designerAreaRef.current.getBoundingClientRect();
-                                            // In 3D mode the stage is rotated rotateX(52deg), so getBoundingClientRect()
-                                            // returns the PROJECTED (compressed) rect. We must compensate Y.
-                                            const TILT_ANGLE_RAD = 52 * Math.PI / 180;
+                                            // In 3D mode the stage is rotated rotateX(28deg) from bottom-center.
+                                            // getBoundingClientRect() returns the PROJECTED rect.
+                                            const TILT_ANGLE_RAD = 28 * Math.PI / 180;
                                             let x = ((e.clientX - rect.left) / rect.width) * 100;
                                             // rect.height is the projected height = originalHeight * cos(52°)
                                             // so dividing by rect.height already gives the correct % IF we also account for the top offset

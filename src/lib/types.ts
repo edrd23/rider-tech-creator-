@@ -152,6 +152,7 @@ export type Project = {
     history?: ActivityLog[];
     collaborators?: Collaborator[];
     collaboratorUids?: string[];
+    isPublic?: boolean;
 };
 
 export type Invitation = {

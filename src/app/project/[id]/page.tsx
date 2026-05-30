@@ -28,7 +28,10 @@ import { ProjectSidebar } from '@/components/project/ProjectSidebar';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { VersionHistory } from '@/components/project/VersionHistory';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProjectVersion } from '@/lib/types';
+import { ShareDialog } from '@/components/project/ShareDialog';
+import { PdfExportButton } from '@/components/project/PdfExportButton';
 
 const QUICK_ADD_OPTIONS = [
     { 
@@ -157,8 +160,6 @@ export default function ProjectPage() {
     { id: 'logistics', label: 'Logistica', icon: Route },
   ]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(false);
-  const [pdfExportSections, setPdfExportSections] = React.useState<string[]>(sections.map(s => s.id));
-  const [isPdfDialogOpen, setIsPdfDialogOpen] = React.useState(false);
   const [draggedSectionId, setDraggedSectionId] = React.useState<string | null>(null);
   const [isVersionDialogOpen, setIsVersionDialogOpen] = React.useState(false);
   const [newVersionName, setNewVersionName] = React.useState('');
@@ -199,6 +200,30 @@ export default function ProjectPage() {
           return renumberChannels(updatedList);
       });
   }, [renumberChannels]);
+
+  const handleAddInput = React.useCallback((label: string) => {
+      setInputs(currentInputs => {
+          const newId = Date.now();
+          const channelNumber = currentInputs.length > 0 ? Math.max(...currentInputs.map(i => i.channel)) + 1 : 1;
+          const newInput: InputChannel = {
+              id: newId,
+              channel: channelNumber,
+              name: label,
+              type: 'mono',
+              mic: '',
+              iemRouting: [],
+              color: null,
+              groupId: null,
+              patch: null,
+              inputNote: null,
+              directOut: null,
+              standType: null,
+              phantom_48v: false
+          };
+          return renumberChannels([...currentInputs, newInput]);
+      });
+      toast({ title: 'Input aggiunto', description: `Aggiunto automaticamente: ${label}` });
+  }, [renumberChannels, toast]);
 
   const saveCurrentProject = React.useCallback(async (quiet = false, isVersion = false, versionName = ''): Promise<boolean> => {
     if (!user || !projectDocRef || !firestore) return false;
@@ -299,11 +324,10 @@ export default function ProjectPage() {
 
   const handleDashboardClick = () => isDirty ? setShowExitDialog(true) : router.push('/');
 
-  const handleGeneratePdf = async () => {
-    setIsPdfDialogOpen(false);
+  const handlePdfExport = async (exportSections: string[]) => {
     try {
       const currentTheme = theme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : (theme as 'light' | 'dark');
-      await exportToPdf({ showInfo, inputs, stageElements, stageSettings, musicianGroups, sections: pdfExportSections as any[], orderedSections: sections.map(s => s.id) as any[], theme: currentTheme || 'light', logistics });
+      await exportToPdf({ showInfo, inputs, stageElements, stageSettings, musicianGroups, sections: exportSections as any[], orderedSections: sections.map(s => s.id) as any[], theme: currentTheme || 'light', logistics });
     } catch (e: any) {
       toast({ title: 'Errore PDF', description: e.message, variant: 'destructive' });
     }
@@ -339,7 +363,7 @@ export default function ProjectPage() {
     'musicians': <MusiciansSection inputs={inputs} musicianGroups={musicianGroups} setMusicianGroups={setMusicianGroups} setInputs={setInputs} setStageElements={setStageElements} showInfo={showInfo} setShowInfo={setShowInfo} />,
     'mix-config': <MixConfigSection showInfo={showInfo} setShowInfo={setShowInfo} musicianGroups={musicianGroups} setMusicianGroups={setMusicianGroups} setInputs={setInputs} />,
     'input-list': <InputListSection inputs={inputs} setInputs={setInputs} onUpdateInput={handleUpdateInput} renumberChannels={renumberChannels} quickAddOptions={QUICK_ADD_OPTIONS} iemMixes={showInfo.iemMixes} musicianGroups={musicianGroups} customInstruments={userData?.customInstruments || []} selectedInputIds={selectedInputIds} setSelectedInputIds={setSelectedInputIds} setStageElements={setStageElements} onSaveFavorite={handleSaveFavorite} onDeleteFavorite={handleDeleteFavorite} />,
-    'stage-plot': <StagePlotSection stageElements={stageElements} setStageElements={setStageElements} stageSettings={stageSettings} setStageSettings={setStageSettings} inputs={inputs} onUpdateElement={(id: string, data: Partial<StageElement>) => setStageElements(p => p.map(el => el.id === id ? {...el, ...data} : el))} selectedElementIds={selectedElementIds} setSelectedElementIds={setSelectedElementIds} musicianGroups={musicianGroups} iemMixes={showInfo.iemMixes} isStageLocked={isStageLocked} setIsStageLocked={setIsStageLocked} isSidebarCollapsed={isSidebarCollapsed} />,
+    'stage-plot': <StagePlotSection stageElements={stageElements} setStageElements={setStageElements} stageSettings={stageSettings} setStageSettings={setStageSettings} inputs={inputs} onUpdateElement={(id: string, data: Partial<StageElement>) => setStageElements((p: any[]) => p.map((el: any) => el.id === id ? {...el, ...data} : el))} selectedElementIds={selectedElementIds} setSelectedElementIds={setSelectedElementIds} musicianGroups={musicianGroups} iemMixes={showInfo.iemMixes} isStageLocked={isStageLocked} setIsStageLocked={setIsStageLocked} isSidebarCollapsed={isSidebarCollapsed} onAddInput={handleAddInput} />,
     'logistics': <LogisticsSection logistics={logistics} setLogistics={setLogistics} musicianGroups={musicianGroups} contacts={showInfo.contacts || []} />,
   };
 
@@ -383,6 +407,8 @@ export default function ProjectPage() {
             {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} Salva Rider
           </Button>
           
+          <ShareDialog projectId={projectId} userId={user?.uid || ''} isPublic={projectData?.isPublic} />
+          
           <Dialog open={isVersionDialogOpen} onOpenChange={setIsVersionDialogOpen}>
             <DialogTrigger asChild>
                 <Button size="lg" variant="outline" className='font-medium shadow-sm h-10 rounded-full border-border/50 hover:bg-muted/50 transition-colors'>
@@ -392,15 +418,21 @@ export default function ProjectPage() {
             <DialogContent className='shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl'>
                 <DialogHeader>
                     <DialogTitle className="text-lg font-semibold tracking-tight">Salva Nuova Versione</DialogTitle>
-                    <DialogDescription className="text-sm">Dai un nome a questa versione per ritrovarla facilmente in futuro.</DialogDescription>
+                    <DialogDescription className="text-sm">Seleziona il numero della versione da salvare.</DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                    <Input 
-                        placeholder="Es: Versione Finale, Mix A, Backup Pre-Show..." 
-                        value={newVersionName}
-                        onChange={(e) => setNewVersionName(e.target.value)}
-                        className="h-10 font-medium text-base rounded-lg bg-muted/50 border-border/50"
-                    />
+                    <Select value={newVersionName} onValueChange={setNewVersionName}>
+                        <SelectTrigger className="w-full h-10 font-medium text-base rounded-lg bg-muted/50 border-border/50">
+                            <SelectValue placeholder="Seleziona versione" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Array.from({ length: 10 }).map((_, i) => (
+                                <SelectItem key={i + 1} value={`Versione ${i + 1}`}>
+                                    Versione {i + 1}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <DialogFooter>
                     <Button variant="ghost" onClick={() => setIsVersionDialogOpen(false)} className="font-medium rounded-full">Annulla</Button>
@@ -421,31 +453,10 @@ export default function ProjectPage() {
 
           <VersionHistory projectId={projectId} onRestore={handleRestoreVersion} />
 
-          <Dialog open={isPdfDialogOpen} onOpenChange={setIsPdfDialogOpen}>
-            <DialogTrigger asChild><Button size="lg" variant="outline" className='font-medium shadow-sm h-10 rounded-full border-border/50 hover:bg-muted/50 transition-colors'><Copy className="mr-2 h-4 w-4" /> Esporta PDF</Button></DialogTrigger>
-            <DialogContent className='shadow-lg border-border/50 backdrop-blur-xl bg-background/95 sm:rounded-2xl'>
-                <DialogHeader><DialogTitle className="text-lg font-semibold tracking-tight">Configura Esportazione PDF</DialogTitle></DialogHeader>
-                <div className="grid grid-cols-2 gap-4 py-6">
-                    {sections.map(s => (
-                        <div key={s.id} className="flex items-center space-x-3 bg-muted/30 p-3 rounded-xl border transition-colors hover:bg-muted/50">
-                            <Checkbox 
-                                id={`pdf-${s.id}`} 
-                                checked={pdfExportSections.includes(s.id)} 
-                                onCheckedChange={(c) => setPdfExportSections(p => !!c ? [...p, s.id] : p.filter(id => id !== s.id))} 
-                            />
-                            <label htmlFor={`pdf-${s.id}`} className="text-sm font-medium cursor-pointer tracking-tight">{s.label}</label>
-                        </div>
-                    ))}
-                </div>
-                <DialogFooter>
-                    <Button variant="ghost" onClick={() => setIsPdfDialogOpen(false)} className="font-medium rounded-full">Annulla</Button>
-                    <Button onClick={handleGeneratePdf} className='font-medium shadow-md px-6 rounded-full'>Genera PDF</Button>
-                </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <PdfExportButton sections={sections} onExport={handlePdfExport} />
         </div>
       </header>
-      <main className={cn("pt-32 p-8 transition-all duration-300", isSidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[250px]")}>
+      <main className={cn("px-4 sm:px-8 pb-8 pt-32 transition-all duration-300", isSidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[250px]")}>
         <div className="max-w-5xl mx-auto space-y-10">
             {sections.map(({ id }) => (
                 <SectionShell key={id} id={id} onDragStart={(e) => handleSectionDragStart(e, id)} onDrop={(e) => handleSectionDrop(e, id)} onDragOver={(e) => handleSectionDragOver(e, id)} isDragOver={draggedSectionId === id}>

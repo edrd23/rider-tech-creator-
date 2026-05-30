@@ -60,9 +60,11 @@ service cloud.firestore {
 
         // Project owner can do anything.
         // Collaborators can get/list.
+        // Public viewers can get if isPublic is true.
         // Editors can update.
         allow create: if isProjectOwner() && request.resource.data.userId == userId;
-        allow get, list: if isProjectOwner() || isCollaborator();
+        allow get: if isProjectOwner() || isCollaborator() || (resource.data.isPublic == true);
+        allow list: if isProjectOwner() || isCollaborator();
         allow update: if isProjectOwner() || (isCollaborator() && resource.data.collaborators[request.auth.uid].role == 'editor');
         allow delete: if isProjectOwner();
       }

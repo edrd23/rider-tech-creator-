@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation';
 import { useUser, useFirestore, useCollection, useMemoFirebase, errorEmitter, FirestorePermissionError, useDoc } from '@/firebase';
 import { collection, addDoc, Timestamp, doc, deleteDoc, updateDoc, setDoc } from 'firebase/firestore';
 import type { Project, DashboardProject, UserDocument } from '@/lib/types';
-import { differenceInDays, formatDistanceToNow, isPast, isToday } from 'date-fns';
+import { formatDistanceToNow, isPast, isToday, differenceInDays } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
@@ -43,6 +43,7 @@ import {
 import dynamic from 'next/dynamic';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { motion } from 'framer-motion';
+import { TemplateSelectorDialog } from '@/components/project/TemplateSelectorDialog';
 
 const RiderQuickView = dynamic(() => import('@/components/RiderQuickView'), {
     ssr: false,
@@ -115,18 +116,26 @@ const DashboardPage = () => {
         }
     }, [user, isUserLoading, isUserDataLoading, firestore, userData]);
 
-    const createNewProject = () => {
+    const [isTemplateSelectorOpen, setIsTemplateSelectorOpen] = React.useState(false);
+
+    const handleOpenTemplateSelector = () => {
         if (!user || !projectsRef) {
             toast({ title: 'Accesso richiesto', description: 'Accedi per creare un nuovo rider.' });
             return;
         }
+        setIsTemplateSelectorOpen(true);
+    };
+
+    const handleCreateProject = (templateData: Partial<Project>) => {
+        if (!user || !projectsRef) return;
+        setIsTemplateSelectorOpen(false);
         
         const newProject: Omit<Project, 'id'> = {
             userId: user.uid,
             showInfo: { artistName: 'Nuovo Progetto', location: 'Venue', showDate: new Date(), version: '1.0', iemMixes: [] },
-            inputs: [],
-            musicianGroups: [],
-            stageElements: [],
+            inputs: templateData.inputs || [],
+            musicianGroups: templateData.musicianGroups || [],
+            stageElements: templateData.stageElements || [],
             stageSettings: { width: 10, depth: 8, scale: 60, isLocked: false },
             logistics: {
                 travels: [],
@@ -264,7 +273,7 @@ const DashboardPage = () => {
 
     return (
         <div className="relative min-h-screen bg-background">
-            <AppHeader onCreateNew={createNewProject}/>
+            <AppHeader onCreateNew={handleOpenTemplateSelector}/>
             <main className="pt-24 transition-all duration-300">
                 <div className="p-8 max-w-7xl mx-auto">
                     <div className="space-y-10">
@@ -307,7 +316,7 @@ const DashboardPage = () => {
                                                     <Plus className="h-8 w-8 text-primary" />
                                                 </div>
                                                 <p className="text-muted-foreground text-xl font-bold">Nessun progetto attivo trovato.</p>
-                                                <Button onClick={createNewProject} className="mt-2 font-black px-8 h-12 shadow-md">Crea il tuo primo Rider</Button>
+                                                <Button onClick={handleOpenTemplateSelector} className="mt-2 font-black px-8 h-12 shadow-md">Crea il tuo primo Rider</Button>
                                             </div>
                                         </div>
                                     )}
@@ -338,6 +347,11 @@ const DashboardPage = () => {
                     }}
                 />
             )}
+            <TemplateSelectorDialog
+                open={isTemplateSelectorOpen}
+                onOpenChange={setIsTemplateSelectorOpen}
+                onSelectTemplate={handleCreateProject}
+            />
         </div>
     );
 };

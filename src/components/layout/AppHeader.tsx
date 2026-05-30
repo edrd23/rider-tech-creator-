@@ -136,6 +136,7 @@ export const AppHeader = ({ onCreateNew }: { onCreateNew?: () => void }) => {
     const handleGoogleSignIn = async () => {
         try { 
             const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
             await signInWithPopup(auth, provider); 
             setIsAuthDialogOpen(false); 
             toast({ title: 'Accesso effettuato!', description: 'Benvenuto su Rider Tech Creator.' });

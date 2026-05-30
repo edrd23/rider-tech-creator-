@@ -313,9 +313,10 @@ const InputListSection: React.FC<InputListSectionProps> = ({ inputs, setInputs, 
   return (
     <Collapsible defaultOpen>
       <Card className="transition-all duration-300 shadow-sm border-border/50 hover:shadow-md bg-card/50 backdrop-blur-sm">
-        <CollapsibleTrigger asChild>
-            <CardHeader className="flex-row items-center justify-between pb-4 cursor-pointer group">
-                <div className="flex items-center gap-4">
+        <CardHeader className="flex-row items-center justify-between pb-4">
+            {/* Solo l'icona+titolo fa il toggle */}
+            <CollapsibleTrigger asChild>
+                <div className="flex items-center gap-4 cursor-pointer group flex-1 min-w-0">
                     <div className="flex items-center justify-center h-12 w-12 rounded-lg border bg-muted flex-shrink-0">
                         <ListMusic className="h-6 w-6 text-muted-foreground" />
                     </div>
@@ -323,73 +324,74 @@ const InputListSection: React.FC<InputListSectionProps> = ({ inputs, setInputs, 
                         <CardTitle className="truncate text-lg sm:text-2xl uppercase">Input List</CardTitle>
                         <CardDescription className="truncate hidden sm:block">Configurazione canali e routing del mixer.</CardDescription>
                     </div>
-                </div>
-                <div className='flex items-center gap-2'>
-                    <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); handleAddChannel(); }} className="h-10 font-bold px-4">
-                        <Plus className="mr-2 h-4 w-4" /> Aggiungi Canale
-                    </Button>
-                    <Popover open={openQuickAdd} onOpenChange={setOpenQuickAdd}>
-                        <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
-                            <Button variant="outline" className="font-medium h-10 px-6 shadow-sm rounded-full text-sm hover:bg-muted/50 border-border/50 transition-all">
-                                <Sparkles className="mr-2 h-4 w-4" /> Aggiungi Rapido
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[300px] p-0 shadow-2xl border-2" align="end">
-                            <Command>
-                              <CommandInput placeholder="Cerca strumento..." />
-                              <CommandList className="max-h-[400px]">
-                                <CommandEmpty>Nessun risultato.</CommandEmpty>
-                                {customInstruments && customInstruments.length > 0 && (
-                                    <CommandGroup heading="⭐ I miei Canali">
-                                        {customInstruments.map((instrument, idx) => (
-                                            <div key={`custom-${idx}`} className="flex items-center group/fav">
-                                                <CommandItem 
-                                                    value={instrument.name} 
-                                                    onSelect={() => handleQuickAdd(instrument.name, instrument.mic, !!instrument.phantom_48v)} 
-                                                    className="cursor-pointer font-bold text-primary flex-grow"
-                                                >
-                                                    {instrument.name} <span className='ml-auto text-[8px] opacity-50 uppercase'>{instrument.mic}</span>
-                                                </CommandItem>
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover/fav:opacity-100 text-destructive hover:bg-destructive/10 transition-opacity">
-                                                            <X className="h-3 w-3" />
-                                                        </Button>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent className="shadow-2xl border-2">
-                                                        <AlertDialogHeader>
-                                                            <AlertDialogTitle className="font-semibold tracking-tight">Rimuovere dai preferiti?</AlertDialogTitle>
-                                                            <AlertDialogDescription className="font-bold">Stai per eliminare lo strumento "{instrument.name}" dalla tua libreria globale.</AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                            <AlertDialogCancel className="font-bold">Annulla</AlertDialogCancel>
-                                                            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium rounded-full" onClick={() => onDeleteFavorite(instrument)}>Elimina</AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </div>
-                                        ))}
-                                    </CommandGroup>
-                                )}
-                                {quickAddOptions.map(group => (
-                                  <CommandGroup key={group.label} heading={group.label}>
-                                    {group.options?.map(option => (
-                                      <CommandItem key={option.value} value={option.value} onSelect={() => handleQuickAdd(option.value)} className="cursor-pointer">
-                                        {option.label}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                ))}
-                              </CommandList>
-                            </Command>
-                        </PopoverContent>
-                    </Popover>
-                    <div className="text-muted-foreground transition-transform duration-300 group-data-[state=open]:rotate-180 ml-2">
+                    <div className="text-muted-foreground transition-transform duration-300 group-data-[state=open]:rotate-180 ml-2 flex-shrink-0">
                         <ChevronDown className='h-5 w-5' />
                     </div>
                 </div>
-            </CardHeader>
-        </CollapsibleTrigger>
+            </CollapsibleTrigger>
+            {/* Bottoni azione — completamente fuori dal trigger */}
+            <div className='flex items-center gap-2 ml-4 flex-shrink-0'>
+                <Button variant="outline" size="sm" onClick={handleAddChannel} className="h-10 font-bold px-4">
+                    <Plus className="mr-2 h-4 w-4" /> Aggiungi Canale
+                </Button>
+                <Popover open={openQuickAdd} onOpenChange={setOpenQuickAdd}>
+                    <PopoverTrigger asChild>
+                        <Button variant="outline" className="font-medium h-10 px-6 shadow-sm rounded-full text-sm hover:bg-muted/50 border-border/50 transition-all">
+                            <Sparkles className="mr-2 h-4 w-4" /> Aggiungi Rapido
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[300px] p-0 shadow-2xl border-2" align="end">
+                        <Command>
+                          <CommandInput placeholder="Cerca strumento..." />
+                          <CommandList className="max-h-[400px]">
+                            <CommandEmpty>Nessun risultato.</CommandEmpty>
+                            {customInstruments && customInstruments.length > 0 && (
+                                <CommandGroup heading="⭐ I miei Canali">
+                                    {customInstruments.map((instrument, idx) => (
+                                        <div key={`custom-${idx}`} className="flex items-center group/fav">
+                                            <CommandItem 
+                                                value={instrument.name} 
+                                                onSelect={() => handleQuickAdd(instrument.name, instrument.mic, !!instrument.phantom_48v)} 
+                                                className="cursor-pointer font-bold text-primary flex-grow"
+                                            >
+                                                {instrument.name} <span className='ml-auto text-[8px] opacity-50 uppercase'>{instrument.mic}</span>
+                                            </CommandItem>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover/fav:opacity-100 text-destructive hover:bg-destructive/10 transition-opacity">
+                                                        <X className="h-3 w-3" />
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent className="shadow-2xl border-2">
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle className="font-semibold tracking-tight">Rimuovere dai preferiti?</AlertDialogTitle>
+                                                        <AlertDialogDescription className="font-bold">Stai per eliminare lo strumento "{instrument.name}" dalla tua libreria globale.</AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel className="font-bold">Annulla</AlertDialogCancel>
+                                                        <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-medium rounded-full" onClick={() => onDeleteFavorite(instrument)}>Elimina</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </div>
+                                    ))}
+                                </CommandGroup>
+                            )}
+                            {quickAddOptions.map(group => (
+                              <CommandGroup key={group.label} heading={group.label}>
+                                {group.options?.map(option => (
+                                  <CommandItem key={option.value} value={option.value} onSelect={() => handleQuickAdd(option.value)} className="cursor-pointer">
+                                    {option.label}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            ))}
+                          </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+            </div>
+        </CardHeader>
         <CollapsibleContent>
             <CardContent>
                 <div className="w-full" onDrop={handleDrop} onDragOver={e => e.preventDefault()}>

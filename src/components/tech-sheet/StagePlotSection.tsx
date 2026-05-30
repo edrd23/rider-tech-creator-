@@ -1,4 +1,3 @@
-il popo
 'use client';
 
 import * as React from 'react';

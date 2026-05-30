@@ -311,10 +311,15 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
     };
 
     React.useEffect(() => {
+        // When stage is tilted rotateX(52deg) in 3D view, the visual Y axis is compressed by cos(52deg).
+        // Mouse delta in screen Y must be divided by cos(angle) to get the correct stage-local Y delta.
+        const TILT_ANGLE_RAD = 52 * Math.PI / 180;
+        const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.624
+
         const handleMove = (e: MouseEvent) => {
             if (dragActionRef.current.type !== 'dragging' || !designerAreaRef.current) return;
-            let dx = ((e.clientX - dragActionRef.current.startX) / designerAreaRef.current.offsetWidth) * 100;
-            let dy = ((e.clientY - dragActionRef.current.startY) / designerAreaRef.current.offsetHeight) * 100;
+            const dx = ((e.clientX - dragActionRef.current.startX) / designerAreaRef.current.offsetWidth) * 100;
+            const dy = ((e.clientY - dragActionRef.current.startY) / designerAreaRef.current.offsetHeight) * 100 * yFactor;
             
             setStageElements((prev: any) => prev.map((el: any) => {
                 const init = dragActionRef.current.initialPositions.get(el.id);
@@ -339,7 +344,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
             window.removeEventListener('mousemove', handleMove); 
             window.removeEventListener('mouseup', handleUp); 
         };
-    }, [setStageElements, snapToGrid]);
+    }, [setStageElements, snapToGrid, is3dView]);
 
     return (
         <Collapsible defaultOpen>
@@ -531,10 +536,14 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         className={cn(
                                             "relative flex-grow transition-colors overflow-hidden", 
                                             isStageLocked ? "cursor-default" : "cursor-crosshair",
-                                            "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.12)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.12)_1px,transparent_1px)] bg-background"
+                                            snapToGrid
+                                                ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
+                                                : "bg-background"
                                         )} 
                                         style={{
-                                            backgroundSize: `100% 100%, ${stageSettings.scale}px ${stageSettings.scale}px, ${stageSettings.scale}px ${stageSettings.scale}px`,
+                                            backgroundSize: snapToGrid
+                                                ? `100% 100%, ${stageSettings.scale * 2}px ${stageSettings.scale * 2}px, ${stageSettings.scale * 2}px ${stageSettings.scale * 2}px`
+                                                : '100% 100%',
                                             boxShadow: 'inset 0 0 60px rgba(0,0,0,0.1)',
                                             border: '4px solid hsl(var(--muted-foreground)/0.15)',
                                             borderBottomWidth: '12px',
@@ -546,13 +555,23 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             if (!data || !designerAreaRef.current) return;
                                             const item = JSON.parse(data); 
                                             const rect = designerAreaRef.current.getBoundingClientRect();
-                                            let x = ((e.clientX - rect.left) / rect.width) * 100; 
-                                            let y = ((e.clientY - rect.top) / rect.height) * 100;
+                                            // In 3D mode the stage is rotated rotateX(52deg), so getBoundingClientRect()
+                                            // returns the PROJECTED (compressed) rect. We must compensate Y.
+                                            const TILT_ANGLE_RAD = 52 * Math.PI / 180;
+                                            let x = ((e.clientX - rect.left) / rect.width) * 100;
+                                            // rect.height is the projected height = originalHeight * cos(52°)
+                                            // so dividing by rect.height already gives the correct % IF we also account for the top offset
+                                            const stageOriginalHeight = designerAreaRef.current.offsetHeight;
+                                            let y = is3dView
+                                                ? ((e.clientY - rect.top) / (rect.height || 1)) * 100 * (rect.height / stageOriginalHeight) * (1 / Math.cos(TILT_ANGLE_RAD))
+                                                : ((e.clientY - rect.top) / rect.height) * 100;
                                             
                                             if (snapToGrid) {
                                                 x = Math.round(x / 2.5) * 2.5;
                                                 y = Math.round(y / 2.5) * 2.5;
                                             }
+                                            y = Math.max(0, Math.min(100, y));
+                                            x = Math.max(0, Math.min(100, x));
                                             
                                             setStageElements((p: any) => [...p, { id: Date.now().toString(), symbol: item.symbol, label: item.label, x, y, width: item.size.width, height: item.size.height, type: item.type, color: item.color, musicianId: item.musicianId }]);
                                             

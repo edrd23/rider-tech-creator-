@@ -1,4 +1,4 @@
-
+il popo
 'use client';
 
 import * as React from 'react';
@@ -373,15 +373,28 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         const initial = new Map(); 
         stageElements.forEach((el: any) => { 
             if (current.has(el.id)) initial.set(el.id, { x: el.x, y: el.y }); 
+    };
+
+    const handleMouseDown = (e: React.MouseEvent, id: string) => {
+        if (isStageLocked) return; 
+        e.preventDefault(); 
+        e.stopPropagation();
+        const current = new Set(selectedElementIds); 
+        if (!e.shiftKey && !current.has(id)) current.clear(); 
+        current.add(id); 
+        setSelectedElementIds(current);
+        const initial = new Map(); 
+        stageElements.forEach((el: any) => { 
+            if (current.has(el.id)) initial.set(el.id, { x: el.x, y: el.y }); 
         });
         dragActionRef.current = { type: 'dragging', startX: e.clientX, startY: e.clientY, initialPositions: initial };
     };
 
     React.useEffect(() => {
-        // Tilt angle: 28deg gives realistic "front of stage from audience" perspective.
-        // Y axis is compressed by cos(28deg) ≈ 0.883, so mouse delta must be divided by that.
-        const TILT_ANGLE_RAD = 28 * Math.PI / 180;
-        const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.133
+        // Tilt angle: 58deg gives realistic "front of stage from audience" perspective.
+        // Y axis is compressed by cos(58deg) ≈ 0.53, so mouse delta must be divided by that.
+        const TILT_ANGLE_RAD = 58 * Math.PI / 180;
+        const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.887
 
         const handleMove = (e: MouseEvent) => {
             if (dragActionRef.current.type !== 'dragging' || !designerAreaRef.current) return;
@@ -588,7 +601,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                             </div>
                             )}
                             <div 
-                                style={is3dView ? { perspective: '1400px', paddingTop: '60px', paddingBottom: '20px' } : {}} 
+                                style={is3dView ? { perspective: '800px', paddingTop: '100px', paddingBottom: '10px' } : {}} 
                                 className={cn("transition-all duration-500", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
                             >
                                 <div 
@@ -597,10 +610,10 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     style={{ 
                                         width: `${stageWidthPx}px`, 
                                         ...(is3dView ? { 
-                                            transform: 'rotateX(28deg)', 
+                                            transform: 'rotateX(58deg)', 
                                             transformStyle: 'preserve-3d', 
                                             transformOrigin: 'bottom center', 
-                                            boxShadow: '0 -20px 60px -10px rgba(0,0,0,0.4), 0 40px 80px -10px rgba(0,0,0,0.8)' 
+                                            boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
                                         } : {})
                                     }}
                                 >
@@ -618,60 +631,60 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             backgroundSize: snapToGrid
                                                 ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
-                                            boxShadow: 'inset 0 0 60px rgba(0,0,0,0.1)',
+                                            boxShadow: 'inset 0 0 60px rgba(0,0,0,0.15)',
                                             border: '4px solid hsl(var(--muted-foreground)/0.15)',
-                                            borderBottomWidth: '12px',
-                                            borderBottomColor: 'hsl(var(--muted-foreground)/0.3)',
-                                            // In 3D mode: dark gradient top→bottom to simulate depth/lighting on stage floor
+                                            borderBottomWidth: '14px',
+                                            borderBottomColor: 'hsl(var(--muted-foreground)/0.4)',
                                             ...(is3dView ? {
-                                                background: snapToGrid
-                                                    ? 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%), repeating-linear-gradient(to right, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageScale * 2) + 'px), repeating-linear-gradient(to bottom, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageScale * 2) + 'px)'
-                                                    : 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%)',
+                                                background: [
+                                                    'radial-gradient(ellipse 30% 60% at 25% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',
+                                                    'radial-gradient(ellipse 30% 60% at 75% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',
+                                                    'radial-gradient(ellipse 50% 70% at 50% 100%, rgba(255,255,255,0.06) 0%, transparent 60%)',
+                                                    'linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.05) 100%)',
+                                                    ...(snapToGrid ? [
+                                                        `repeating-linear-gradient(to right, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
+                                                        `repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
+                                                    ] : [])
+                                                ].join(', '),
                                             } : {})
                                         }}
                                         onDrop={isReadOnly ? undefined : e => {
-                                            e.preventDefault(); 
-                                            const data = e.dataTransfer.getData('application/json'); 
+                                            e.preventDefault();
+                                            const data = e.dataTransfer.getData('application/json');
                                             if (!data || !designerAreaRef.current) return;
-                                            const item = JSON.parse(data); 
+                                            const item = JSON.parse(data);
                                             const rect = designerAreaRef.current.getBoundingClientRect();
-                                            // In 3D mode the stage is rotated rotateX(28deg) from bottom-center.
-                                            // getBoundingClientRect() returns the PROJECTED rect.
-                                            const TILT_ANGLE_RAD = 28 * Math.PI / 180;
+                                            // Stage is rotateX(58deg) from bottom-center.
+                                            // getBoundingClientRect() returns the projected (compressed) rect.
+                                            const TILT_ANGLE_RAD = 58 * Math.PI / 180;
                                             let x = ((e.clientX - rect.left) / rect.width) * 100;
-                                            // rect.height is the projected height = originalHeight * cos(52°)
-                                            // so dividing by rect.height already gives the correct % IF we also account for the top offset
                                             const stageOriginalHeight = designerAreaRef.current.offsetHeight;
                                             let y = is3dView
                                                 ? ((e.clientY - rect.top) / (rect.height || 1)) * 100 * (rect.height / stageOriginalHeight) * (1 / Math.cos(TILT_ANGLE_RAD))
                                                 : ((e.clientY - rect.top) / rect.height) * 100;
-                                            
                                             if (snapToGrid) {
                                                 x = Math.round(x / 2.5) * 2.5;
                                                 y = Math.round(y / 2.5) * 2.5;
                                             }
                                             y = Math.max(0, Math.min(100, y));
                                             x = Math.max(0, Math.min(100, x));
-                                            
-                                            setStageElements((p: any) => [...p, { 
-                                                id: Date.now().toString(), 
-                                                symbol: item.symbol, 
-                                                label: item.label, 
-                                                x, 
-                                                y, 
-                                                width: item.size.width, 
-                                                height: item.size.height, 
-                                                type: item.type, 
-                                                color: item.color, 
+                                            setStageElements((p: any) => [...p, {
+                                                id: Date.now().toString(),
+                                                symbol: item.symbol,
+                                                label: item.label,
+                                                x, y,
+                                                width: item.size.width,
+                                                height: item.size.height,
+                                                type: item.type,
+                                                color: item.color,
                                                 isSmall: item.isSmall ?? false,
                                                 musicianId: item.musicianId ?? null,
                                                 groupId: null
                                             }]);
-                                            
                                             if (item.type === 'instrument' && onAddInput) {
                                                 onAddInput(item.label);
                                             }
-                                        }} 
+                                        }}
                                         onDragOver={isReadOnly ? undefined : e => e.preventDefault()}
                                     >
                                         {stageElements.map((el: any) => (

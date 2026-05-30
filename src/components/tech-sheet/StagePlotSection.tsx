@@ -116,17 +116,26 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group transition-all duration-100", isReadOnly ? "cursor-default" : "cursor-move", element.type === 'riser' ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
-            style={{ left: `${element.x}%`, top: `${element.y}%`, width: `${widthPx}px`, height: `${heightPx}px`, transform: 'translate(-50%, -50%)' }} 
+            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", element.type === 'riser' ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
+            style={{ 
+                left: `${element.x}%`, 
+                top: `${element.y}%`, 
+                width: `${widthPx}px`, 
+                height: `${heightPx}px`, 
+                transform: is3dView && element.type !== 'riser' ? 'translate(-50%, -50%) rotateX(-55deg) translateZ(10px)' : 'translate(-50%, -50%)',
+                transformOrigin: 'bottom center'
+            }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
         >
-            <div className={cn("element-3d w-full h-full", is3dView && "[transform-style:preserve-3d]")} style={{'--width': `${widthPx}px`} as any}>
-              <div 
+            <div 
                 className={cn(
-                    "face front flex flex-col items-center justify-center transition-all",
+                    "w-full h-full flex flex-col items-center justify-center transition-all duration-500",
                     element.type === 'riser' 
-                        ? "border border-white/10 bg-gradient-to-br from-muted/40 to-muted/10 hover:from-muted/50 hover:to-muted/20 rounded-sm backdrop-blur-md shadow-[inset_0_2px_10px_rgba(255,255,255,0.05),0_10px_30px_rgba(0,0,0,0.2)]"
-                        : "shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_30px_rgba(0,0,0,0.15)] border border-white/20 backdrop-blur-xl bg-gradient-to-br from-background/90 to-background/50 rounded-lg group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_15px_40px_rgba(0,0,0,0.3)] group-hover:-translate-y-1"
+                        ? cn(
+                            "bg-gradient-to-br from-muted/40 to-muted/10 hover:from-muted/50 hover:to-muted/20 rounded-sm backdrop-blur-md",
+                            is3dView ? "border border-white/20 border-b-[8px] border-b-white/5 shadow-[0_20px_30px_rgba(0,0,0,0.5)] -translate-y-2" : "border border-white/10 shadow-[inset_0_2px_10px_rgba(255,255,255,0.05),0_10px_30px_rgba(0,0,0,0.2)]"
+                        )
+                        : "border border-white/20 backdrop-blur-xl bg-gradient-to-br from-background/90 to-background/50 rounded-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_30px_rgba(0,0,0,0.15)] group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_15px_40px_rgba(0,0,0,0.3)] group-hover:-translate-y-1"
                 )} 
                 style={
                     element.type === 'riser' ? {
@@ -150,13 +159,6 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                   ) : (
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                   )}
-              </div>
-              {is3dView && element.type !== 'riser' && (
-                <>
-                    <div className="face top" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(1.2)'}} />
-                    <div className="face side" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(0.8)'}} />
-                </>
-              )}
             </div>
             {!isReadOnly && (
                 <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden" onMouseDown={e => e.stopPropagation()}>

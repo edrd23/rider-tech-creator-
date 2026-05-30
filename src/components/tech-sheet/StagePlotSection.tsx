@@ -372,19 +372,6 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         const initial = new Map(); 
         stageElements.forEach((el: any) => { 
             if (current.has(el.id)) initial.set(el.id, { x: el.x, y: el.y }); 
-    };
-
-    const handleMouseDown = (e: React.MouseEvent, id: string) => {
-        if (isStageLocked) return; 
-        e.preventDefault(); 
-        e.stopPropagation();
-        const current = new Set(selectedElementIds); 
-        if (!e.shiftKey && !current.has(id)) current.clear(); 
-        current.add(id); 
-        setSelectedElementIds(current);
-        const initial = new Map(); 
-        stageElements.forEach((el: any) => { 
-            if (current.has(el.id)) initial.set(el.id, { x: el.x, y: el.y }); 
         });
         dragActionRef.current = { type: 'dragging', startX: e.clientX, startY: e.clientY, initialPositions: initial };
     };

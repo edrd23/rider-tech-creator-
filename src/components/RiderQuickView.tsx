@@ -38,14 +38,30 @@ const RiderQuickView: React.FC<RiderQuickViewProps> = ({ project, open, onOpenCh
   const hasStageElements = stageElements && stageElements.length > 0;
 
   const isSvgSymbol = (symbol: string) => symbol && symbol.trim().startsWith('<svg');
+  const labelHas = (label: string, keywords: string[]) => keywords.some(keyword => label.includes(keyword));
+  const hasSymbol = (symbol: string | null | undefined) => typeof symbol === 'string' && symbol.trim().length > 0;
+  const isRiserElement = (element: StageElement) => {
+    const lowerLabel = (element.label || '').toLowerCase();
+    return element.type === 'riser' || labelHas(lowerLabel, ['pedana', 'riser']);
+  };
 
   const getProfessionalSymbol = (originalSymbol: string, element: StageElement) => {
-    if (element.type === 'musician') return '👤';
     const lowerLabel = (element.label || '').toLowerCase();
-    if (lowerLabel.includes('vocal') || lowerLabel.includes('coro') || lowerLabel.includes('voce')) return '🎙️';
+    if (isRiserElement(element)) return '';
+    if (element.type === 'musician') return '👤';
+    if (labelHas(lowerLabel, ['vocal', 'vox', 'coro', 'voce'])) return '🎙️';
     if (originalSymbol === '⚡') return '🔌';
     if (originalSymbol === '🔊' && element.label?.toLowerCase().includes('drum fill')) return '🔊';
     if (originalSymbol === '🔊') return '🔈';
+    if (hasSymbol(originalSymbol)) return originalSymbol;
+    if (labelHas(lowerLabel, ['drum', 'batteria', 'kick', 'snare', 'tom'])) return '🥁';
+    if (labelHas(lowerLabel, ['guitar', 'gtr', 'chitarra', 'bass', 'basso'])) return '🎸';
+    if (labelHas(lowerLabel, ['keys', 'key', 'piano', 'synth', 'tastiera'])) return '🎹';
+    if (labelHas(lowerLabel, ['dj', 'deck', 'console'])) return '🎧';
+    if (labelHas(lowerLabel, ['monitor', 'wedge'])) return '🔈';
+    if (labelHas(lowerLabel, ['power'])) return '🔌';
+    if (labelHas(lowerLabel, ['mixer'])) return '🎚️';
+    if (labelHas(lowerLabel, ['stage box', 'di box'])) return '▣';
     return originalSymbol;
   };
 
@@ -61,6 +77,7 @@ const RiderQuickView: React.FC<RiderQuickViewProps> = ({ project, open, onOpenCh
         <div className="absolute inset-0">
             {stageElements.map(el => {
               const displaySymbol = getProfessionalSymbol(el.symbol, el);
+              const isRiser = isRiserElement(el);
               const elementWidthPercent = (el.width / stageSettings.width) * 100;
               const elementHeightPercent = (el.height / stageSettings.depth) * 100;
 
@@ -73,15 +90,19 @@ const RiderQuickView: React.FC<RiderQuickViewProps> = ({ project, open, onOpenCh
               return (
                 <React.Fragment key={el.id}>
                   <div
-                    className="absolute flex items-center justify-center rounded-sm shadow-sm border border-black/10 overflow-hidden"
+                    className={cn(
+                      "absolute flex items-center justify-center rounded-sm overflow-hidden",
+                      isRiser ? "border border-border/60 bg-muted/40 shadow-inner" : "shadow-sm border border-black/10"
+                    )}
                     style={{
                       left: `${el.x}%`,
                       top: `${el.y}%`,
                       width: `${elementWidthPercent}%`,
                       height: `${elementHeightPercent}%`,
                       transform: 'translate(-50%, -50%)',
-                      backgroundColor: el.color || 'hsl(var(--card))',
+                      backgroundColor: isRiser ? (el.color ? `${el.color}33` : undefined) : (el.color || 'hsl(var(--card))'),
                       color: el.color ? 'white' : 'currentColor',
+                      zIndex: isRiser ? 0 : 1,
                     }}
                   >
                     {isSvgSymbol(displaySymbol) ? (
@@ -90,6 +111,7 @@ const RiderQuickView: React.FC<RiderQuickViewProps> = ({ project, open, onOpenCh
                       <span className="text-[min(2vw,12px)] leading-none">{displaySymbol}</span>
                     )}
                   </div>
+                  {!isRiser && (
                   <div
                     className="absolute flex flex-col items-center pointer-events-none"
                     style={{
@@ -112,6 +134,7 @@ const RiderQuickView: React.FC<RiderQuickViewProps> = ({ project, open, onOpenCh
                         </span>
                     )}
                   </div>
+                  )}
                 </React.Fragment>
               );
             })}

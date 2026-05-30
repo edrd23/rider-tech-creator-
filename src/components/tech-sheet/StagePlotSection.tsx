@@ -49,8 +49,8 @@ const RISER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
 const DJ_DECK_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5" y="20" width="90" height="60" rx="6" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><circle cx="25" cy="50" r="16" stroke-width="2"/><circle cx="25" cy="50" r="6" fill="currentColor"/><circle cx="75" cy="50" r="16" stroke-width="2"/><circle cx="75" cy="50" r="6" fill="currentColor"/><rect x="45" y="25" width="10" height="50" rx="2" stroke-width="2"/><circle cx="50" cy="60" r="3" fill="currentColor"/><circle cx="50" cy="35" r="3" fill="currentColor"/><circle cx="50" cy="45" r="3" fill="currentColor"/></svg>`;
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
-    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 2x2m', size: { width: 2.0, height: 2.0 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
-    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 3x2m', size: { width: 3.0, height: 2.0 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 2x2m', size: { width: 2.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 3x2m', size: { width: 3.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: WEDGE_SVG, label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: DRUM_FILL_SVG, label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', isSmall: true, size: { width: 0.4, height: 0.25 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
@@ -67,14 +67,72 @@ const STATIC_LEGEND_ITEMS: LegendItem[] = [
 ];
 
 const INPUT_LEGEND_MAP = [
-    { keywords: ['vocal', 'voce', 'coro', 'singer', 'cantante'], symbol: MIC_SVG, size: { width: 0.7, height: 0.5 } },
-    { keywords: ['guitar', 'chitarra', 'lead guitar', 'rhythm guitar', 'acustica', 'acoustic'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['vocal', 'voce', 'vox', 'coro', 'singer', 'cantante'], symbol: MIC_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['guitar', 'gtr', 'chitarra', 'lead guitar', 'rhythm guitar', 'acustica', 'acoustic'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['bass', 'basso'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['keys', 'tastiera', 'piano', 'synth', 'organ', 'organo', 'hammond', 'leslie'], symbol: KEYS_SVG, size: { width: 1.4, height: 0.6 } },
     { keywords: ['sax', 'tromba', 'trombone', 'fiati', 'trumpet', 'horn', 'baritone', 'alto', 'tenor'], symbol: HORNS_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['drum', 'batteria', 'kick', 'snare', 'hi-hat', 'hihat', 'overhead', 'tom', 'floor tom', 'ride', 'cymbals'], symbol: DRUM_KIT_SVG, size: { width: 1.8, height: 1.5 } },
     { keywords: ['dj', 'consolle', 'deck', 'cdj', 'mixer dj'], symbol: DJ_DECK_SVG, size: { width: 1.2, height: 0.6 } },
 ];
+
+const STATIC_SYMBOL_MAP = [
+    { keywords: ['monitor', 'wedge'], symbol: WEDGE_SVG },
+    { keywords: ['drum fill'], symbol: DRUM_FILL_SVG },
+    { keywords: ['stage box'], symbol: STAGE_BOX_SVG },
+    { keywords: ['di box', ' di'], symbol: DI_BOX_SVG },
+    { keywords: ['amp', 'ampli'], symbol: AMP_SVG },
+    { keywords: ['mixer'], symbol: MIXER_SVG },
+    { keywords: ['power'], symbol: POWER_SVG },
+    { keywords: ['pedana', 'riser'], symbol: RISER_SVG },
+];
+
+const DEFAULT_STAGE_WIDTH = 10;
+const DEFAULT_STAGE_DEPTH = 8;
+const DEFAULT_STAGE_SCALE = 60;
+const MIN_STAGE_DIMENSION = 0.5;
+const MIN_STAGE_SCALE = 10;
+const MAX_STAGE_SCALE = 150;
+const FOH_BAR_HEIGHT = 42;
+
+const asPositiveNumber = (value: unknown, fallback: number) => {
+    const next = Number(value);
+    return Number.isFinite(next) && next > 0 ? next : fallback;
+};
+
+const clampStageDimension = (value: unknown, fallback: number) =>
+    Math.max(MIN_STAGE_DIMENSION, asPositiveNumber(value, fallback));
+
+const clampStageScale = (value: unknown) =>
+    Math.max(MIN_STAGE_SCALE, Math.min(MAX_STAGE_SCALE, asPositiveNumber(value, DEFAULT_STAGE_SCALE)));
+
+const hasSymbol = (symbol: unknown): symbol is string =>
+    typeof symbol === 'string' && symbol.trim().length > 0;
+
+const labelIncludes = (label: string, keywords: string[]) =>
+    keywords.some(keyword => label.includes(keyword));
+
+const isRiserElement = (element: Partial<StageElement>) => {
+    const label = (element.label || '').toLowerCase();
+    return element.type === 'riser' || labelIncludes(label, ['pedana', 'riser']);
+};
+
+const getStageElementSymbol = (element: Partial<StageElement>) => {
+    const label = (element.label || '').toLowerCase();
+
+    if (labelIncludes(label, ['vocal', 'voce', 'vox'])) return MIC_SVG;
+    if (element.type === 'musician') return MUSICIAN_SVG;
+    if (isRiserElement(element)) return RISER_SVG;
+    if (hasSymbol(element.symbol)) return element.symbol;
+
+    const inputMatch = INPUT_LEGEND_MAP.find(map => labelIncludes(label, map.keywords));
+    if (inputMatch) return inputMatch.symbol;
+
+    const staticMatch = STATIC_SYMBOL_MAP.find(map => labelIncludes(label, map.keywords));
+    if (staticMatch) return staticMatch.symbol;
+
+    return GENERIC_INST_SVG;
+};
 
 const ColorPalettePopover = ({ onColorChange, children }: any) => {
     const [open, setOpen] = React.useState(false);
@@ -99,26 +157,22 @@ const ColorPalettePopover = ({ onColorChange, children }: any) => {
 
 const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
-    const widthPx = element.width * scale;
-    const heightPx = element.height * scale;
+    const widthPx = asPositiveNumber(element.width, 0.6) * scale;
+    const heightPx = asPositiveNumber(element.height, 0.5) * scale;
     const musician = musicianGroups.find((m: any) => m.id === element.musicianId);
     const mix = musician?.iemMixId ? iemMixes.find((m: any) => m.id === musician.iemMixId) : null;
     const mixLabel = mix ? (mix.type === 'stereo' ? `Mix ${mix.id}-${mix.id+1}` : `Mix ${mix.id}`) : null;
     const finalMixName = mix?.name || mixLabel || null;
 
-    const displaySymbol = React.useMemo(() => {
-        const label = (element.label || '').toLowerCase();
-        if (label.includes('vocal') || label.includes('voce')) return MIC_SVG;
-        if (element.type === 'musician') return MUSICIAN_SVG;
-        return element.symbol;
-    }, [element.type, element.label, element.symbol]);
+    const displaySymbol = React.useMemo(() => getStageElementSymbol(element), [element.type, element.label, element.symbol]);
 
-    const isRiser = element.type === 'riser';
+    const isRiser = isRiserElement(element);
+    const showLabelBelow = asPositiveNumber(element.y, 50) < 82;
 
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20")} 
+            className={cn("absolute select-none group", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20")} 
             style={{ 
                 left: `${element.x}%`, 
                 top: `${element.y}%`, 
@@ -179,8 +233,16 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     </Button>
                 </div>
             )}
-            {element.type !== 'riser' && !is3dView && (
-                <div className="absolute flex flex-col items-center pointer-events-none transition-all duration-300" style={{ top: `calc(100% + 12px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
+            {!isRiser && !is3dView && (
+                <div 
+                    className="absolute flex flex-col items-center pointer-events-none transition-all duration-300" 
+                    style={{ 
+                        left: '50%', 
+                        transform: `translate(-50%, 0)`, 
+                        zIndex: 30,
+                        ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })
+                    }}
+                >
                     <div className="flex flex-col items-center bg-background/95 backdrop-blur-xl px-3 py-1.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 ring-1 ring-black/5">
                         <span className="font-bold text-[10px] whitespace-nowrap tracking-wider text-foreground drop-shadow-sm">
                             {element.label}
@@ -207,6 +269,11 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
     const [editingElementId, setEditingElementId] = React.useState<string | null>(null);
     const [editText, setEditText] = React.useState('');
     const dragActionRef = React.useRef<any>({ type: null, startX: 0, startY: 0, initialPositions: new Map() });
+    const stageWidthMeters = clampStageDimension(stageSettings?.width, DEFAULT_STAGE_WIDTH);
+    const stageDepthMeters = clampStageDimension(stageSettings?.depth, DEFAULT_STAGE_DEPTH);
+    const stageScale = clampStageScale(stageSettings?.scale);
+    const stageWidthPx = stageWidthMeters * stageScale;
+    const stageDepthPx = stageDepthMeters * stageScale;
 
     const toggleFullScreen = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -286,11 +353,11 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         const availableWidth = window.innerWidth - sidebarWidth - libraryWidth - gap - horizontalPadding;
         const availableHeight = window.innerHeight - verticalPadding;
 
-        if (availableWidth > 0 && availableHeight > 0 && stageSettings.width > 0 && stageSettings.depth > 0) {
-            const scaleW = Math.floor(availableWidth / stageSettings.width);
-            const scaleH = Math.floor(availableHeight / stageSettings.depth);
+        if (availableWidth > 0 && availableHeight > 0) {
+            const scaleW = Math.floor(availableWidth / stageWidthMeters);
+            const scaleH = Math.floor(Math.max(availableHeight - FOH_BAR_HEIGHT, MIN_STAGE_SCALE) / stageDepthMeters);
             const newScale = Math.min(scaleW, scaleH);
-            const clampedScale = Math.max(10, Math.min(150, newScale));
+            const clampedScale = clampStageScale(newScale);
             setStageSettings((prev: any) => ({ ...prev, scale: clampedScale }));
         }
     };
@@ -387,8 +454,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 <Input 
                                     type="number" step="0.5" 
                                     className="w-20 h-8 font-bold" 
-                                    value={stageSettings.width} 
-                                    onChange={e => setStageSettings((p: any) => ({ ...p, width: parseFloat(e.target.value) || 0 }))} 
+                                    value={stageWidthMeters} 
+                                    onChange={e => setStageSettings((p: any) => ({ ...p, width: clampStageDimension(e.target.value, stageWidthMeters) }))} 
                                 />
                             </div>
                             <div className="flex items-center gap-2">
@@ -396,18 +463,18 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 <Input 
                                     type="number" step="0.5" 
                                     className="w-20 h-8 font-bold" 
-                                    value={stageSettings.depth} 
-                                    onChange={e => setStageSettings((p: any) => ({ ...p, depth: parseFloat(e.target.value) || 0 }))} 
+                                    value={stageDepthMeters} 
+                                    onChange={e => setStageSettings((p: any) => ({ ...p, depth: clampStageDimension(e.target.value, stageDepthMeters) }))} 
                                 />
                             </div>
                             {!isReadOnly && (
                             <div className="flex items-center gap-3">
-                                <Label className="text-[10px] uppercase font-bold text-muted-foreground">Scala ({stageSettings.scale}px/m)</Label>
+                                <Label className="text-[10px] uppercase font-bold text-muted-foreground">Scala ({stageScale}px/m)</Label>
                                 <Slider 
                                     className="w-32" 
-                                    value={[stageSettings.scale]} 
-                                    min={10} max={150} 
-                                    onValueChange={v => setStageSettings((p: any) => ({ ...p, scale: v[0] }))} 
+                                    value={[stageScale]} 
+                                    min={MIN_STAGE_SCALE} max={MAX_STAGE_SCALE} 
+                                    onValueChange={v => setStageSettings((p: any) => ({ ...p, scale: clampStageScale(v[0]) }))} 
                                 />
                             </div>
                             )}
@@ -520,14 +587,15 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 </div>
                             </div>
                             )}
-                            <div style={is3dView ? { perspective: '1400px', paddingTop: '60px', paddingBottom: '20px' } : {}} className="transition-all duration-500">
+                            <div 
+                                style={is3dView ? { perspective: '1400px', paddingTop: '60px', paddingBottom: '20px' } : {}} 
+                                className={cn("transition-all duration-500", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
+                            >
                                 <div 
                                     id="stage-plot-render-area" 
                                     className={cn("relative bg-card rounded-xl shadow-2xl border-2 flex flex-col mx-auto transition-transform duration-700", is3dView ? "overflow-visible" : "overflow-hidden")}
                                     style={{ 
-                                        width: `${stageSettings.width * stageSettings.scale}px`, 
-                                        height: `${stageSettings.depth * stageSettings.scale}px`, 
-                                        maxWidth: '100%',
+                                        width: `${stageWidthPx}px`, 
                                         ...(is3dView ? { 
                                             transform: 'rotateX(28deg)', 
                                             transformStyle: 'preserve-3d', 
@@ -539,15 +607,16 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <div 
                                         ref={designerAreaRef} 
                                         className={cn(
-                                            "relative flex-grow transition-colors overflow-hidden", 
+                                            "relative shrink-0 transition-colors overflow-hidden", 
                                             isStageLocked ? "cursor-default" : "cursor-crosshair",
                                             snapToGrid
                                                 ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
                                                 : "bg-background"
                                         )} 
                                         style={{
+                                            height: `${stageDepthPx}px`,
                                             backgroundSize: snapToGrid
-                                                ? `100% 100%, ${stageSettings.scale * 2}px ${stageSettings.scale * 2}px, ${stageSettings.scale * 2}px ${stageSettings.scale * 2}px`
+                                                ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
                                             boxShadow: 'inset 0 0 60px rgba(0,0,0,0.1)',
                                             border: '4px solid hsl(var(--muted-foreground)/0.15)',
@@ -556,7 +625,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             // In 3D mode: dark gradient top→bottom to simulate depth/lighting on stage floor
                                             ...(is3dView ? {
                                                 background: snapToGrid
-                                                    ? 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%), repeating-linear-gradient(to right, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageSettings.scale * 2) + 'px), repeating-linear-gradient(to bottom, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageSettings.scale * 2) + 'px)'
+                                                    ? 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%), repeating-linear-gradient(to right, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageScale * 2) + 'px), repeating-linear-gradient(to bottom, hsl(var(--muted-foreground)/0.12) 0px, hsl(var(--muted-foreground)/0.12) 1px, transparent 1px, transparent ' + (stageScale * 2) + 'px)'
                                                     : 'linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, rgba(255,255,255,0.03) 100%)',
                                             } : {})
                                         }}
@@ -584,7 +653,20 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             y = Math.max(0, Math.min(100, y));
                                             x = Math.max(0, Math.min(100, x));
                                             
-                                            setStageElements((p: any) => [...p, { id: Date.now().toString(), symbol: item.symbol, label: item.label, x, y, width: item.size.width, height: item.size.height, type: item.type, color: item.color, musicianId: item.musicianId }]);
+                                            setStageElements((p: any) => [...p, { 
+                                                id: Date.now().toString(), 
+                                                symbol: item.symbol, 
+                                                label: item.label, 
+                                                x, 
+                                                y, 
+                                                width: item.size.width, 
+                                                height: item.size.height, 
+                                                type: item.type, 
+                                                color: item.color, 
+                                                isSmall: item.isSmall ?? false,
+                                                musicianId: item.musicianId ?? null,
+                                                groupId: null
+                                            }]);
                                             
                                             if (item.type === 'instrument' && onAddInput) {
                                                 onAddInput(item.label);
@@ -596,7 +678,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             <DraggableStageElement 
                                                 key={el.id} 
                                                 element={el} 
-                                                scale={stageSettings.scale} 
+                                                scale={stageScale} 
                                                 isSelected={selectedElementIds.has(el.id)} 
                                                 onMouseDown={handleMouseDown} 
                                                 onDelete={(id: string) => setStageElements((p: any) => p.filter((x: any) => x.id !== id))} 

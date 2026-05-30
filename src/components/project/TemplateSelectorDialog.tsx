@@ -17,7 +17,7 @@ const createInput = (id: number, channel: number, name: string, type: 'mono'|'st
     id, channel, name, type, mic, standType, phantom_48v, iemRouting: [], color: null, groupId: null, patch: null, inputNote: null, directOut: null
 });
 
-const createElement = (id: string, type: 'instrument' | 'musician' | 'static' | 'group', label: string, x: number, y: number, width: number, height: number): StageElement => ({
+const createElement = (id: string, type: StageElement['type'], label: string, x: number, y: number, width: number, height: number): StageElement => ({
     id, symbol: '', x, y, width, height, label, color: null, isSmall: false, type, musicianId: null, groupId: null
 });
 

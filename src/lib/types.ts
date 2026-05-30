@@ -61,7 +61,7 @@ export type LegendItem = {
   symbol: string;
   label: string;
   size: { width: number; height: number };
-  type: 'instrument' | 'musician' | 'static' | 'group';
+  type: 'instrument' | 'musician' | 'static' | 'group' | 'riser';
   color: string | null;
   isSmall?: boolean | null;
   isGroup: boolean;
@@ -79,7 +79,7 @@ export type StageElement = {
   label: string | null;
   color: string | null;
   isSmall: boolean | null;
-  type: 'instrument' | 'musician' | 'static' | 'group';
+  type: 'instrument' | 'musician' | 'static' | 'group' | 'riser';
   musicianId: string | null;
   groupId: string | null;
 };

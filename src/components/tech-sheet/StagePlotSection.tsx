@@ -113,53 +113,93 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
         return element.symbol;
     }, [element.type, element.label, element.symbol]);
 
+    const depthPx = element.type === 'riser' ? 15 : 30;
+    const isRiser = element.type === 'riser';
+
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", element.type === 'riser' ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
+            className={cn("absolute select-none group transition-all duration-500", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
             style={{ 
                 left: `${element.x}%`, 
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: is3dView && element.type !== 'riser' ? 'translate(-50%, -50%) rotateX(-55deg) translateZ(10px)' : 'translate(-50%, -50%)',
-                transformOrigin: 'bottom center'
+                transform: 'translate(-50%, -50%)'
             }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
         >
-            <div 
-                className={cn(
-                    "w-full h-full flex flex-col items-center justify-center transition-all duration-500",
-                    element.type === 'riser' 
-                        ? cn(
-                            "bg-gradient-to-br from-muted/40 to-muted/10 hover:from-muted/50 hover:to-muted/20 rounded-sm backdrop-blur-md",
-                            is3dView ? "border border-white/20 border-b-[8px] border-b-white/5 shadow-[0_20px_30px_rgba(0,0,0,0.5)] -translate-y-2" : "border border-white/10 shadow-[inset_0_2px_10px_rgba(255,255,255,0.05),0_10px_30px_rgba(0,0,0,0.2)]"
-                        )
-                        : "border border-white/20 backdrop-blur-xl bg-gradient-to-br from-background/90 to-background/50 rounded-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_30px_rgba(0,0,0,0.15)] group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_15px_40px_rgba(0,0,0,0.3)] group-hover:-translate-y-1"
-                )} 
-                style={
-                    element.type === 'riser' ? {
-                        backgroundColor: element.color ? `${element.color}20` : undefined,
-                        borderColor: element.color ? `${element.color}80` : undefined,
-                        color: element.color || 'currentColor',
-                        fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`
-                    } : { 
-                        backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
-                        color: element.color ? 'white' : 'currentColor', 
-                        fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
+            {is3dView ? (
+                <div className="w-full h-full relative" style={{ transformStyle: 'preserve-3d' }}>
+                    {/* Shadow / Bottom Face */}
+                    <div className="absolute inset-0 bg-black/40 blur-sm" style={{ transform: 'translateZ(-1px)' }} />
+                    
+                    {/* Top Face */}
+                    <div className={cn(
+                             "absolute inset-0 flex flex-col items-center justify-center border border-white/20",
+                             isRiser ? "rounded-sm" : "rounded-lg"
+                         )}
+                         style={{ 
+                             transform: `translateZ(${depthPx}px)`, 
+                             backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'),
+                             color: element.color ? 'white' : 'currentColor',
+                             fontSize: isRiser ? `${Math.min(widthPx, heightPx) * 0.15}px` : `${Math.min(widthPx, heightPx) * 0.4}px`
+                         }}>
+                        {isRiser ? (
+                            <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
+                                {element.label}
+                            </span>
+                        ) : isSvg(displaySymbol) ? (
+                            <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
+                        ) : (
+                            <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
+                        )}
+                    </div>
+                    {/* Front Face */}
+                    <div className="absolute left-0 bottom-0 w-full origin-bottom border border-white/10"
+                         style={{ height: `${depthPx}px`, transform: 'rotateX(-90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.7)' }} />
+                    {/* Back Face */}
+                    <div className="absolute left-0 top-0 w-full origin-top border border-white/10"
+                         style={{ height: `${depthPx}px`, transform: 'rotateX(90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.5)' }} />
+                    {/* Left Face */}
+                    <div className="absolute left-0 top-0 h-full origin-left border border-white/10"
+                         style={{ width: `${depthPx}px`, transform: 'rotateY(-90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.8)' }} />
+                    {/* Right Face */}
+                    <div className="absolute right-0 top-0 h-full origin-right border border-white/10"
+                         style={{ width: `${depthPx}px`, transform: 'rotateY(90deg)', backgroundColor: element.color || (isRiser ? '#334155' : '#1e293b'), filter: 'brightness(0.6)' }} />
+                </div>
+            ) : (
+                <div 
+                    className={cn(
+                        "w-full h-full flex flex-col items-center justify-center transition-all duration-500",
+                        isRiser 
+                            ? "bg-gradient-to-br from-muted/40 to-muted/10 hover:from-muted/50 hover:to-muted/20 rounded-sm backdrop-blur-md border border-white/10 shadow-[inset_0_2px_10px_rgba(255,255,255,0.05),0_10px_30px_rgba(0,0,0,0.2)]"
+                            : "border border-white/20 backdrop-blur-xl bg-gradient-to-br from-background/90 to-background/50 rounded-lg shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_8px_30px_rgba(0,0,0,0.15)] group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_15px_40px_rgba(0,0,0,0.3)] group-hover:-translate-y-1"
+                    )} 
+                    style={
+                        isRiser ? {
+                            backgroundColor: element.color ? `${element.color}20` : undefined,
+                            borderColor: element.color ? `${element.color}80` : undefined,
+                            color: element.color || 'currentColor',
+                            fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`
+                        } : { 
+                            backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
+                            color: element.color ? 'white' : 'currentColor', 
+                            fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
+                        }
                     }
-                }
-              >
-                  {element.type === 'riser' ? (
-                      <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
-                          {element.label}
-                      </span>
-                  ) : isSvg(displaySymbol) ? (
-                      <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
-                  ) : (
-                      <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
-                  )}
-            </div>
+                  >
+                      {isRiser ? (
+                          <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
+                              {element.label}
+                          </span>
+                      ) : isSvg(displaySymbol) ? (
+                          <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
+                      ) : (
+                          <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
+                      )}
+                </div>
+            )}
             {!isReadOnly && (
                 <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden" onMouseDown={e => e.stopPropagation()}>
                     <Button variant="outline" size="icon" className="h-6 w-6 bg-background shadow-sm hover:scale-110" onClick={() => onOpenEdit(element.id)}>

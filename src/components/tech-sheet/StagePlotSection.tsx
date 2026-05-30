@@ -177,7 +177,9 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: 'translate(-50%, -50%)'
+                transform: `translate(-50%, -50%) ${!isRiser && is3dView ? 'rotateX(-58deg)' : ''}`,
+                transformOrigin: !isRiser && is3dView ? 'bottom center' : 'center center',
+                transformStyle: 'preserve-3d'
             }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
         >

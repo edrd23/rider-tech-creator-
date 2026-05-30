@@ -43,8 +43,11 @@ const HORNS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const MUSICIAN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M6 21c0-4 3-7 6-7s6 3 6 7"/></svg>`;
 const POWER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M13 8l-4 5h5l-3 5"/></svg>`;
 const GENERIC_INST_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>`;
+const RISER_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="1"/></svg>`;
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
+    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 2x2m', size: { width: 2.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 3x2m', size: { width: 3.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: WEDGE_SVG, label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: DRUM_FILL_SVG, label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', isSmall: true, size: { width: 0.4, height: 0.25 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
@@ -108,26 +111,42 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute cursor-move select-none group transition-all duration-100", isSelected && "z-10", is3dView && "transform-gpu")} 
+            className={cn("absolute cursor-move select-none group transition-all duration-100", element.type === 'riser' ? "z-0" : "z-10", isSelected && "z-20", is3dView && "transform-gpu")} 
             style={{ left: `${element.x}%`, top: `${element.y}%`, width: `${widthPx}px`, height: `${heightPx}px`, transform: 'translate(-50%, -50%)' }} 
             onMouseDown={e => onMouseDown(e, element.id)}
         >
             <div className={cn("element-3d w-full h-full", is3dView && "[transform-style:preserve-3d]")} style={{'--width': `${widthPx}px`} as any}>
               <div 
-                className="face front flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.12)] rounded-lg border border-white/20 backdrop-blur-md transition-all group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)]" 
-                style={{ 
-                    backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
-                    color: element.color ? 'white' : 'currentColor', 
-                    fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
-                }}
+                className={cn(
+                    "face front flex flex-col items-center justify-center transition-all",
+                    element.type === 'riser' 
+                        ? "border-[3px] border-dashed border-muted-foreground/30 bg-muted/10 hover:bg-muted/20 rounded-none backdrop-blur-[2px]"
+                        : "shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 backdrop-blur-md rounded-lg group-hover:shadow-[0_8px_30px_rgb(0,0,0,0.2)]"
+                )} 
+                style={
+                    element.type === 'riser' ? {
+                        backgroundColor: element.color ? `${element.color}20` : undefined,
+                        borderColor: element.color ? `${element.color}80` : undefined,
+                        color: element.color || 'currentColor',
+                        fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`
+                    } : { 
+                        backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
+                        color: element.color ? 'white' : 'currentColor', 
+                        fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`
+                    }
+                }
               >
-                  {isSvg(displaySymbol) ? (
+                  {element.type === 'riser' ? (
+                      <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
+                          {element.label}
+                      </span>
+                  ) : isSvg(displaySymbol) ? (
                       <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
                   ) : (
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                   )}
               </div>
-              {is3dView && (
+              {is3dView && element.type !== 'riser' && (
                 <>
                     <div className="face top" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(1.2)'}} />
                     <div className="face side" style={{backgroundColor: element.color || 'hsl(var(--card))', filter: 'brightness(0.8)'}} />
@@ -147,18 +166,20 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     <Trash2 className="h-3 w-3" />
                  </Button>
             </div>
-            <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 8px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
-                <div className="flex flex-col items-center bg-card/90 backdrop-blur-md px-2.5 py-1 rounded-full shadow-lg border border-border/50">
-                    <span className="font-semibold text-[10px] whitespace-nowrap tracking-wide">
-                        {element.label}
-                    </span>
-                    {finalMixName && (
-                        <span className="text-[8px] text-primary font-bold whitespace-nowrap tracking-widest uppercase mt-0.5">
-                            {finalMixName}
+            {element.type !== 'riser' && (
+                <div className="absolute flex flex-col items-center pointer-events-none" style={{ top: `calc(100% + 8px)`, left: '50%', transform: `translate(-50%, 0)`, zIndex: 30 }}>
+                    <div className="flex flex-col items-center bg-card/90 backdrop-blur-md px-2.5 py-1 rounded-full shadow-lg border border-border/50">
+                        <span className="font-semibold text-[10px] whitespace-nowrap tracking-wide">
+                            {element.label}
                         </span>
-                    )}
+                        {finalMixName && (
+                            <span className="text-[8px] text-primary font-bold whitespace-nowrap tracking-widest uppercase mt-0.5">
+                                {finalMixName}
+                            </span>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 });
@@ -450,8 +471,11 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         className={cn(
                                             "relative flex-grow transition-colors overflow-hidden", 
                                             isStageLocked ? "cursor-default" : "cursor-crosshair",
-                                            "bg-[linear-gradient(to_right,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] bg-[size:24px_24px] bg-background/80"
+                                            "bg-[linear-gradient(to_right,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] bg-background/80"
                                         )} 
+                                        style={{
+                                            backgroundSize: `${stageSettings.scale}px ${stageSettings.scale}px`
+                                        }}
                                         onDrop={e => {
                                             e.preventDefault(); 
                                             const data = e.dataTransfer.getData('application/json'); 

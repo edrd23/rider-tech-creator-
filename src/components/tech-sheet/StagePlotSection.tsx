@@ -154,7 +154,7 @@ const ColorPalettePopover = ({ onColorChange, children }: any) => {
     );
 };
 
-const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
+const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
     const widthPx = asPositiveNumber(element.width, 0.6) * scale;
     const heightPx = asPositiveNumber(element.height, 0.5) * scale;
@@ -177,7 +177,7 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) ${!isRiser && is3dView ? 'rotateX(-58deg)' : ''}`,
+                transform: `translate(-50%, -50%) translateZ(${zOffset || 0}px) ${!isRiser && is3dView ? 'rotateX(-58deg)' : ''}`,
                 transformOrigin: !isRiser && is3dView ? 'bottom center' : 'center center',
                 transformStyle: 'preserve-3d'
             }} 
@@ -215,6 +215,22 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                   )}
             </div>
+            {isRiser && is3dView && (
+                <>
+                    <div 
+                        className="absolute bottom-0 left-0 w-full"
+                        style={{ height: '20px', transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: element.color ? `${element.color}40` : 'rgba(50,50,50,0.4)', backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                    />
+                    <div 
+                        className="absolute top-0 right-0 h-full"
+                        style={{ width: '20px', transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: element.color ? `${element.color}30` : 'rgba(50,50,50,0.3)', backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
+                    />
+                    <div 
+                        className="absolute top-0 left-0 h-full"
+                        style={{ width: '20px', transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: element.color ? `${element.color}20` : 'rgba(50,50,50,0.2)', backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
+                    />
+                </>
+            )}
             {!isReadOnly && (
                 <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden" onMouseDown={e => e.stopPropagation()}>
                     <Button variant="outline" size="icon" className="h-6 w-6 bg-background shadow-sm hover:scale-110" onClick={() => onOpenEdit(element.id)}>
@@ -672,12 +688,30 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         }}
                                         onDragOver={isReadOnly ? undefined : e => e.preventDefault()}
                                     >
-                                        {stageElements.map((el: any) => (
-                                            <DraggableStageElement 
-                                                key={el.id} 
-                                                element={el} 
-                                                scale={stageScale} 
-                                                isSelected={selectedElementIds.has(el.id)} 
+                                        {stageElements.map((el: any) => {
+                                            let zOffset = 0;
+                                            const isRiser = isRiserElement(el);
+                                            if (is3dView) {
+                                                if (isRiser) {
+                                                    zOffset = 20;
+                                                } else {
+                                                    const risers = stageElements.filter(isRiserElement);
+                                                    const isOnRiser = risers.some((r: any) => {
+                                                        const rWidthPct = (asPositiveNumber(r.width, 0.6) * stageScale / stageWidthPx) * 100;
+                                                        const rHeightPct = (asPositiveNumber(r.height, 0.5) * stageScale / stageDepthPx) * 100;
+                                                        return el.x >= r.x - rWidthPct/2 && el.x <= r.x + rWidthPct/2 &&
+                                                               el.y >= r.y - rHeightPct/2 && el.y <= r.y + rHeightPct/2;
+                                                    });
+                                                    if (isOnRiser) zOffset = 20;
+                                                }
+                                            }
+                                            return (
+                                                <DraggableStageElement 
+                                                    key={el.id} 
+                                                    element={el} 
+                                                    scale={stageScale} 
+                                                    zOffset={zOffset}
+                                                    isSelected={selectedElementIds.has(el.id)} 
                                                 onMouseDown={handleMouseDown} 
                                                 onDelete={(id: string) => setStageElements((p: any) => p.filter((x: any) => x.id !== id))} 
                                                 onUpdate={onUpdateElement} 
@@ -691,7 +725,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 is3dView={is3dView} 
                                                 isReadOnly={isReadOnly}
                                             />
-                                        ))}
+                                        );
+                                        })}
                                     </div>
                                     <div className="bg-card/80 text-muted-foreground font-semibold text-center py-2.5 text-[10px] uppercase tracking-[0.3em] border-t border-border/50 backdrop-blur-md shadow-[inset_0_4px_10px_rgba(0,0,0,0.05)] relative overflow-hidden">
                                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>

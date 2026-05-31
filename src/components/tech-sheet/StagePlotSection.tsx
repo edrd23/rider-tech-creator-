@@ -169,7 +169,8 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     const showLabelBelow = asPositiveNumber(element.y, 50) < 82;
     const is3d = is3dView;
     const currentZ = zOffset || 0;
-    const boxDepth = isRiser ? 20 : 40;
+    const boxDepth = isRiser ? 20 : 0;
+    const billboardZ = is3d && !isRiser ? heightPx / 2 : 0;
 
     return (
         <div 
@@ -180,7 +181,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px)`,
+                transform: `translate(-50%, -50%) translateZ(${currentZ + billboardZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? 'rotateX(-58deg)' : ''}`,
                 transformOrigin: 'center center',
                 transformStyle: 'preserve-3d'
             }} 
@@ -218,19 +219,19 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                   )}
             </div>
-            {is3d && (
+            {is3d && isRiser && (
                 <>
                     <div 
                         className="absolute bottom-0 left-0 w-full"
-                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: element.color ? `${element.color}60` : (isRiser ? 'rgba(50,50,50,0.4)' : 'rgba(30,30,30,0.7)'), backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: element.color ? `${element.color}60` : 'rgba(50,50,50,0.4)', backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
                     />
                     <div 
                         className="absolute top-0 right-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: element.color ? `${element.color}40` : (isRiser ? 'rgba(50,50,50,0.3)' : 'rgba(30,30,30,0.5)'), backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: element.color ? `${element.color}40` : 'rgba(50,50,50,0.3)', backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
                     />
                     <div 
                         className="absolute top-0 left-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: element.color ? `${element.color}30` : (isRiser ? 'rgba(50,50,50,0.2)' : 'rgba(30,30,30,0.3)'), backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: element.color ? `${element.color}30` : 'rgba(50,50,50,0.2)', backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
                     />
                 </>
             )}
@@ -253,7 +254,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
                 style={{ 
                     left: '50%', 
-                    transform: `translate(-50%, 0)`, 
+                    transform: `translate(-50%, 0) ${!isRiser && is3d && showLabelBelow ? 'translateZ(20px)' : ''}`, 
                     transformOrigin: 'center center',
                     zIndex: 30,
                     ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })

@@ -250,7 +250,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
                 style={{ 
                     left: '50%', 
-                    transform: `translate(-50%, 0) ${isRiser && is3dView ? 'rotateX(-58deg)' : ''}`, 
+                    transform: `translate(-50%, 0) ${isRiser && is3dView ? 'rotateX(-58deg)' : ''} ${!isRiser && is3dView && showLabelBelow ? 'translateZ(50px)' : ''}`, 
                     transformOrigin: showLabelBelow ? 'top center' : 'bottom center',
                     zIndex: 30,
                     ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })

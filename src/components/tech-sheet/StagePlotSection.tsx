@@ -177,8 +177,8 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) ${is3dView ? 'rotateX(-58deg)' : ''}`,
-                transformOrigin: is3dView ? 'bottom center' : 'center center',
+                transform: `translate(-50%, -50%) ${!isRiser && is3dView ? 'rotateX(-58deg)' : ''}`,
+                transformOrigin: !isRiser && is3dView ? 'bottom center' : 'center center',
                 transformStyle: 'preserve-3d'
             }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
@@ -209,11 +209,7 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     })
                 }}
               >
-                  {isRiser ? (
-                      <span className="opacity-50 font-bold uppercase tracking-widest pointer-events-none select-none text-center leading-tight">
-                          {element.label}
-                      </span>
-                  ) : isSvg(displaySymbol) ? (
+                  {isRiser ? null : isSvg(displaySymbol) ? (
                       <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
                   ) : (
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
@@ -234,16 +230,16 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                     </Button>
                 </div>
             )}
-            {!isRiser && (
-                <div 
-                    className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
-                    style={{ 
-                        left: '50%', 
-                        transform: `translate(-50%, 0)`, 
-                        zIndex: 30,
-                        ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })
-                    }}
-                >
+            <div 
+                className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
+                style={{ 
+                    left: '50%', 
+                    transform: `translate(-50%, 0) ${isRiser && is3dView ? 'rotateX(-58deg)' : ''}`, 
+                    transformOrigin: showLabelBelow ? 'top center' : 'bottom center',
+                    zIndex: 30,
+                    ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })
+                }}
+            >
                     <div className="flex flex-col items-center bg-background/95 backdrop-blur-xl px-3 py-1.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 ring-1 ring-black/5">
                         <span className="font-bold text-[10px] whitespace-nowrap tracking-wider text-foreground drop-shadow-sm">
                             {element.label}
@@ -255,7 +251,6 @@ const DraggableStageElement = React.memo(({ element, scale, isSelected, onMouseD
                         )}
                     </div>
                 </div>
-            )}
         </div>
     );
 });

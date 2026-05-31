@@ -177,8 +177,8 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) translateZ(${zOffset || 0}px) ${!isRiser && is3dView ? 'rotateX(-58deg)' : ''}`,
-                transformOrigin: !isRiser && is3dView ? 'bottom center' : 'center center',
+                transform: `translate(-50%, -50%) translateZ(${zOffset || 0}px)`,
+                transformOrigin: 'center center',
                 transformStyle: 'preserve-3d'
             }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
@@ -250,8 +250,8 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
                 style={{ 
                     left: '50%', 
-                    transform: `translate(-50%, 0) ${isRiser && is3dView ? 'rotateX(-58deg)' : ''} ${!isRiser && is3dView && showLabelBelow ? 'translateZ(50px)' : ''}`, 
-                    transformOrigin: showLabelBelow ? 'top center' : 'bottom center',
+                    transform: `translate(-50%, 0)`, 
+                    transformOrigin: 'center center',
                     zIndex: 30,
                     ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })
                 }}

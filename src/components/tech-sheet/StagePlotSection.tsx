@@ -608,7 +608,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <div 
                                         ref={designerAreaRef} 
                                         className={cn(
-                                            "relative shrink-0 transition-colors overflow-hidden", 
+                                            "relative shrink-0 transition-colors", 
+                                            is3dView ? "overflow-visible" : "overflow-hidden",
                                             isStageLocked ? "cursor-default" : "cursor-crosshair",
                                             snapToGrid
                                                 ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
@@ -624,6 +625,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             borderBottomWidth: '14px',
                                             borderBottomColor: 'hsl(var(--muted-foreground)/0.4)',
                                             ...(is3dView ? {
+                                                transformStyle: 'preserve-3d',
                                                 background: [
                                                     'radial-gradient(ellipse 30% 60% at 25% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',
                                                     'radial-gradient(ellipse 30% 60% at 75% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',

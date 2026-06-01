@@ -719,7 +719,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                                         className="text-xs w-6 h-6 flex items-center justify-center rounded-sm group-hover:bg-primary/10 transition-colors shrink-0"
                                                                         style={{ backgroundColor: i.color ? `${i.color}20` : undefined }}
                                                                     >
-                                                                        {i.symbol.startsWith('<svg') ? <div className="w-4 h-4 text-primary drop-shadow-sm" dangerouslySetInnerHTML={{ __html: i.symbol }} /> : <span>{i.symbol}</span>}
+                                                                        {(i.symbol || '').startsWith('<svg') ? <div className="w-4 h-4 text-primary drop-shadow-sm" dangerouslySetInnerHTML={{ __html: i.symbol }} /> : <span>{i.symbol}</span>}
                                                                     </div>
                                                                     <span className="font-semibold truncate leading-none">{i.label}</span>
                                                                 </div>

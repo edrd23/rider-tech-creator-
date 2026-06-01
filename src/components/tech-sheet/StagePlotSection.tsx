@@ -105,6 +105,30 @@ const clampStageDimension = (value: unknown, fallback: number) =>
 const clampStageScale = (value: unknown) =>
     Math.max(MIN_STAGE_SCALE, Math.min(MAX_STAGE_SCALE, asPositiveNumber(value, DEFAULT_STAGE_SCALE)));
 
+const hexToRgba = (hex: string | null | undefined, alpha: number): string | undefined => {
+    if (!hex) return undefined;
+    const cleanHex = hex.replace('#', '');
+    if (cleanHex.length === 3) {
+        const r = parseInt(cleanHex[0] + cleanHex[0], 16);
+        const g = parseInt(cleanHex[1] + cleanHex[1], 16);
+        const b = parseInt(cleanHex[2] + cleanHex[2], 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    if (cleanHex.length === 6) {
+        const r = parseInt(cleanHex.substring(0, 2), 16);
+        const g = parseInt(cleanHex.substring(2, 4), 16);
+        const b = parseInt(cleanHex.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    if (cleanHex.length === 8) {
+        const r = parseInt(cleanHex.substring(0, 2), 16);
+        const g = parseInt(cleanHex.substring(2, 4), 16);
+        const b = parseInt(cleanHex.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    return hex; // fallback if it's already an rgb/rgba string or named color
+};
+
 const hasSymbol = (symbol: unknown): symbol is string =>
     typeof symbol === 'string' && symbol.trim().length > 0;
 
@@ -116,7 +140,8 @@ const isRiserElement = (element: Partial<StageElement>) => {
     return element.type === 'riser' || labelIncludes(label, ['pedana', 'riser']);
 };
 
-const getStageElementSymbol = (element: Partial<StageElement>) => {
+const getStageElementSymbol = (element: Partial<StageElement> | undefined | null) => {
+    if (!element) return '';
     const label = (element.label || '').toLowerCase();
 
     if (labelIncludes(label, ['vocal', 'voce', 'vox'])) return MIC_SVG;
@@ -155,6 +180,8 @@ const ColorPalettePopover = ({ onColorChange, children }: any) => {
 };
 
 const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
+    if (!element) return null;
+
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
     const widthPx = asPositiveNumber(element?.width, 0.6) * (scale || 100);
     const heightPx = asPositiveNumber(element?.height, 0.5) * (scale || 100);
@@ -196,25 +223,25 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 )} 
                 style={{
                     ...(isRiser ? {
-                        backgroundColor: element.color ? `${element.color}20` : undefined,
-                        borderColor: element.color ? `${element.color}80` : undefined,
+                        backgroundColor: hexToRgba(element.color, 0.12) || undefined,
+                        borderColor: hexToRgba(element.color, 0.5) || undefined,
                         color: element.color || 'currentColor',
                         fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
                         boxShadow: is3dView
-                            ? `inset 0 2px 8px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.5), 0 2px 0 0 ${element.color ? element.color + '60' : 'rgba(255,255,255,0.08)'}`
+                            ? `inset 0 2px 8px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.5), 0 2px 0 0 ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.08)'}`
                             : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
                     } : { 
-                        backgroundColor: element.color ? `${element.color}E6` : 'hsl(var(--card)/0.9)', 
+                        backgroundColor: hexToRgba(element.color, 0.9) || 'hsl(var(--card)/0.9)', 
                         color: element.color ? 'white' : 'currentColor', 
                         fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
                         boxShadow: is3dView
-                            ? `inset 0 1px 1px rgba(255,255,255,0.15), 0 12px 30px rgba(0,0,0,0.6), 0 2px 0 0 ${element.color ? element.color + '40' : 'rgba(255,255,255,0.05)'}`
+                            ? `inset 0 1px 1px rgba(255,255,255,0.15), 0 12px 30px rgba(0,0,0,0.6), 0 2px 0 0 ${hexToRgba(element.color, 0.25) || 'rgba(255,255,255,0.05)'}`
                             : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)'
                     })
                 }}
               >
                   {isRiser ? null : isSvg(displaySymbol) ? (
-                      <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol }} />
+                      <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol || '' }} />
                   ) : (
                       <span className="drop-shadow-sm text-center px-1 truncate w-full">{displaySymbol}</span>
                   )}
@@ -223,15 +250,15 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 <>
                     <div 
                         className="absolute bottom-0 left-0 w-full"
-                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: element.color ? `${element.color}60` : 'rgba(50,50,50,0.4)', backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: hexToRgba(element.color, 0.4) || 'rgba(50,50,50,0.4)', backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
                     />
                     <div 
                         className="absolute top-0 right-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: element.color ? `${element.color}40` : 'rgba(50,50,50,0.3)', backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: hexToRgba(element.color, 0.25) || 'rgba(50,50,50,0.3)', backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
                     />
                     <div 
                         className="absolute top-0 left-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: element.color ? `${element.color}30` : 'rgba(50,50,50,0.2)', backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: hexToRgba(element.color, 0.18) || 'rgba(50,50,50,0.2)', backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
                     />
                 </>
             )}

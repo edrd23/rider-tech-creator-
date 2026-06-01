@@ -31,26 +31,25 @@ import {
     DRUMKIT_SVG as DRUM_KIT_SVG, 
     MONITOR_SVG as WEDGE_SVG, 
     MIC_STAND_SVG as STAND_STRAIGHT_SVG, 
+    STAND_BOOM_SVG,
     DI_BOX_SVG, 
+    STAGE_BOX_SVG,
     AMP_SVG, 
     KEYBOARD_SVG as KEYS_SVG, 
     GUITAR_SVG,
     BASS_SVG,
     DJ_SVG as DJ_DECK_SVG,
+    MIXER_SVG,
     POWER_SVG,
-    CARPET_SVG
+    CARPET_SVG,
+    RISER_SVG,
+    HORNS_SVG,
+    MUSICIAN_SVG,
+    GENERIC_INST_SVG
 } from '@/lib/svg-icons';
 
-const STAND_BOOM_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="80" r="12" stroke-width="3"/><line x1="50" y1="68" x2="50" y2="40" stroke-width="3"/><line x1="50" y1="40" x2="70" y2="20" stroke-width="3"/><circle cx="70" cy="20" r="6" stroke-width="3" fill="currentColor"/></svg>`;
-const STAGE_BOX_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="25" width="70" height="50" rx="4" stroke-width="3"/><circle cx="35" cy="50" r="6" fill="currentColor"/><circle cx="50" cy="50" r="6" fill="currentColor"/><circle cx="65" cy="50" r="6" fill="currentColor"/></svg>`;
-
 const DRUM_FILL_SVG = WEDGE_SVG; // reuse wedge for drum fill for now
-const MIXER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="80" height="60" rx="6" stroke-width="3"/><line x1="25" y1="35" x2="25" y2="65" stroke-width="3"/><line x1="50" y1="35" x2="50" y2="65" stroke-width="3"/><line x1="75" y1="35" x2="75" y2="65" stroke-width="3"/></svg>`;
 const MIC_SVG = STAND_STRAIGHT_SVG;
-const HORNS_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 50 H75 L85 30 V70 L75 50" stroke-width="3"/><circle cx="25" cy="50" r="15" stroke-width="3"/></svg>`;
-const MUSICIAN_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="30" r="16" stroke-width="3"/><path d="M 25 85 C 25 50, 75 50, 75 85" stroke-width="3"/></svg>`;
-const GENERIC_INST_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="40" stroke-width="3"/><circle cx="50" cy="50" r="16" stroke-width="3"/></svg>`;
-const RISER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><rect x="10" y="10" width="80" height="80" rx="4" stroke-width="3"/><line x1="10" y1="10" x2="90" y2="90" stroke-width="3"/><line x1="90" y1="10" x2="10" y2="90" stroke-width="3"/></svg>`;
 
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
@@ -155,13 +154,14 @@ const getStageElementSymbol = (element: Partial<StageElement> | undefined | null
     if (labelIncludes(label, ['vocal', 'voce', 'vox'])) return MIC_SVG;
     if (element.type === 'musician') return MUSICIAN_SVG;
     if (isRiserElement(element)) return RISER_SVG;
-    if (hasSymbol(element.symbol)) return element.symbol;
 
     const inputMatch = INPUT_LEGEND_MAP.find(map => labelIncludes(label, map.keywords));
     if (inputMatch) return inputMatch.symbol;
 
     const staticMatch = STATIC_SYMBOL_MAP.find(map => labelIncludes(label, map.keywords));
     if (staticMatch) return staticMatch.symbol;
+
+    if (hasSymbol(element.symbol)) return element.symbol;
 
     return GENERIC_INST_SVG;
 };

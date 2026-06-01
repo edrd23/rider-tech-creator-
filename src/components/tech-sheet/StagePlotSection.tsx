@@ -156,10 +156,10 @@ const ColorPalettePopover = ({ onColorChange, children }: any) => {
 
 const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
-    const widthPx = asPositiveNumber(element.width, 0.6) * scale;
-    const heightPx = asPositiveNumber(element.height, 0.5) * scale;
-    const musician = musicianGroups.find((m: any) => m.id === element.musicianId);
-    const mix = musician?.iemMixId ? iemMixes.find((m: any) => m.id === musician.iemMixId) : null;
+    const widthPx = asPositiveNumber(element?.width, 0.6) * (scale || 100);
+    const heightPx = asPositiveNumber(element?.height, 0.5) * (scale || 100);
+    const musician = musicianGroups?.find?.((m: any) => m.id === element?.musicianId);
+    const mix = musician?.iemMixId ? iemMixes?.find?.((m: any) => m.id === musician.iemMixId) : null;
     const mixLabel = mix ? (mix.type === 'stereo' ? `Mix ${mix.id}-${mix.id+1}` : `Mix ${mix.id}`) : null;
     const finalMixName = mix?.name || mixLabel || null;
 

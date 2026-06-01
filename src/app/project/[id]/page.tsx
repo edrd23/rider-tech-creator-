@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { collection, doc, arrayUnion } from 'firebase/firestore';
-import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, errorEmitter, FirestorePermissionError } from '@/firebase';
 import type { ShowInfo, InputChannel, StageElement, StageSettings, Project, CustomInstrument, MusicianGroup, Logistics, ActivityLog, IEMMix, UserDocument } from '@/lib/types';
 import ShowInfoSection from '@/components/tech-sheet/ShowInfoSection';
 import MusiciansSection from '@/components/tech-sheet/MusiciansSection';
@@ -229,7 +229,7 @@ export default function ProjectPage() {
     if (!user || !projectDocRef || !firestore) return false;
     setIsSaving(true);
     
-    const timestamp = new Date();
+    const timestamp = new Date().toISOString();
     const newActivity: ActivityLog = { 
       id: Date.now().toString(), 
       timestamp, 
@@ -269,7 +269,7 @@ export default function ProjectPage() {
         },
         createdBy: user.uid
       };
-      updateDocumentNonBlocking(versionDocRef, versionData);
+      setDocumentNonBlocking(versionDocRef, versionData);
     }
 
     setIsDirty(false);
@@ -421,7 +421,7 @@ export default function ProjectPage() {
                     <DialogDescription className="text-sm">Seleziona il numero della versione da salvare.</DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                    <Select value={newVersionName} onValueChange={setNewVersionName}>
+                    <Select value={newVersionName || undefined} onValueChange={setNewVersionName}>
                         <SelectTrigger className="w-full h-10 font-medium text-base rounded-lg bg-muted/50 border-border/50">
                             <SelectValue placeholder="Seleziona versione" />
                         </SelectTrigger>

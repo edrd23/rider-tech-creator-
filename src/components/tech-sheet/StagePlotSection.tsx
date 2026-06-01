@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Move, Trash2, Edit, Palette, Lock, Unlock, View, ChevronDown, Maximize, Maximize2, Minimize2, MoveHorizontal, MoveVertical, Grid } from 'lucide-react';
+import { Search, ChevronDown, MoveHorizontal, MoveVertical, View, Edit, Edit2, Maximize, Maximize2, Move, Minimize2, Trash2, ShieldAlert, Lock, Unlock, Grid, Undo2, Redo2, Palette } from 'lucide-react';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { 
     AlertDialog, 
     AlertDialogAction, 
@@ -26,30 +27,36 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 
-const STAND_STRAIGHT_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="85" r="12" fill="currentColor" fill-opacity="0.2" stroke-width="2"/><path d="M50 15 V85" stroke-width="4"/><path d="M42 15 H58 M46 10 L54 10 M50 10 V15" stroke-width="3"/></svg>`;
-const STAND_BOOM_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M25 90 L50 70 L75 90 M50 70 V35" stroke-width="4"/><path d="M30 25 L80 50" stroke-width="3"/><circle cx="50" cy="35" r="4" fill="currentColor"/><rect x="75" y="47" width="10" height="6" rx="2" fill="currentColor" transform="rotate(26 80 50)"/><path d="M25 22 L35 27" stroke-width="3"/></svg>`;
-const STAGE_BOX_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="15" y="25" width="70" height="50" rx="4" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><rect x="25" y="35" width="50" height="30" rx="2" fill="currentColor" fill-opacity="0.1"/><circle cx="35" cy="50" r="4" fill="currentColor"/><circle cx="50" cy="50" r="4" fill="currentColor"/><circle cx="65" cy="50" r="4" fill="currentColor"/><path d="M15 50 H5" stroke-width="4"/></svg>`;
-const DI_BOX_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="25" y="30" width="50" height="40" rx="4" fill="currentColor" fill-opacity="0.2" stroke-width="3"/><circle cx="35" cy="50" r="4" fill="currentColor"/><circle cx="65" cy="50" r="4" fill="currentColor"/><path d="M48 40 H52 M48 60 H52" stroke-width="2"/></svg>`;
+import { 
+    DRUMKIT_SVG as DRUM_KIT_SVG, 
+    MONITOR_SVG as WEDGE_SVG, 
+    MIC_STAND_SVG as STAND_STRAIGHT_SVG, 
+    DI_BOX_SVG, 
+    AMP_SVG, 
+    KEYBOARD_SVG as KEYS_SVG, 
+    GUITAR_SVG,
+    BASS_SVG,
+    DJ_SVG as DJ_DECK_SVG,
+    POWER_SVG,
+    CARPET_SVG
+} from '@/lib/svg-icons';
 
-const AMP_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="15" y="15" width="70" height="70" rx="6" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><rect x="20" y="20" width="60" height="20" rx="3" fill="currentColor" fill-opacity="0.2"/><circle cx="30" cy="30" r="3" fill="currentColor"/><circle cx="42" cy="30" r="3" fill="currentColor"/><circle cx="54" cy="30" r="3" fill="currentColor"/><circle cx="66" cy="30" r="3" fill="currentColor"/><rect x="20" y="45" width="60" height="35" rx="3" fill="currentColor" fill-opacity="0.05" stroke-width="2" stroke-dasharray="2 2"/><circle cx="50" cy="62.5" r="12" fill="currentColor" fill-opacity="0.2"/></svg>`;
-const WEDGE_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M15 85 L85 85 L75 25 L25 25 Z" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><path d="M25 85 L35 25 M75 85 L65 25" stroke-width="1.5" stroke-opacity="0.4"/><circle cx="50" cy="65" r="14" fill="currentColor" fill-opacity="0.25"/><circle cx="50" cy="40" r="5" fill="currentColor" fill-opacity="0.3"/></svg>`;
-const DRUM_FILL_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="20" y="55" width="60" height="30" rx="3" fill="currentColor" fill-opacity="0.2" stroke-width="3"/><circle cx="50" cy="70" r="10" fill="currentColor" fill-opacity="0.3"/><path d="M25 55 L35 15 L65 15 L75 55 Z" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><circle cx="50" cy="35" r="8" fill="currentColor" fill-opacity="0.2"/></svg>`;
-const MIXER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5" y="15" width="90" height="70" rx="6" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><rect x="15" y="25" width="55" height="50" rx="2" stroke-width="1.5"/><rect x="75" y="25" width="10" height="50" rx="2" stroke-width="1.5"/><line x1="25" y1="35" x2="25" y2="65" stroke-width="2"/><line x1="42.5" y1="35" x2="42.5" y2="65" stroke-width="2"/><line x1="60" y1="35" x2="60" y2="65" stroke-width="2"/><circle cx="25" cy="55" r="3" fill="currentColor"/><circle cx="42.5" cy="45" r="3" fill="currentColor"/><circle cx="60" cy="60" r="3" fill="currentColor"/><line x1="80" y1="35" x2="80" y2="65" stroke-width="2"/><rect x="76" y="50" width="8" height="4" fill="currentColor"/></svg>`;
+const STAND_BOOM_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="80" r="12" stroke-width="3"/><line x1="50" y1="68" x2="50" y2="40" stroke-width="3"/><line x1="50" y1="40" x2="70" y2="20" stroke-width="3"/><circle cx="70" cy="20" r="6" stroke-width="3" fill="currentColor"/></svg>`;
+const STAGE_BOX_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="25" width="70" height="50" rx="4" stroke-width="3"/><circle cx="35" cy="50" r="6" fill="currentColor"/><circle cx="50" cy="50" r="6" fill="currentColor"/><circle cx="65" cy="50" r="6" fill="currentColor"/></svg>`;
 
-const MIC_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 60 L60 40 M35 65 L45 55 M55 45 L65 35 M30 70 L50 50 M50 50 L70 30" stroke-width="2" stroke-opacity="0.4"/><circle cx="65" cy="35" r="16" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><path d="M55 25 Q 75 45 65 35 Z" fill="currentColor" fill-opacity="0.3"/><path d="M53.6 46.4 L25 75 A 6 6 0 0 0 35 85 L63.6 56.4" fill="currentColor" fill-opacity="0.8" stroke-width="3"/></svg>`;
-const DRUM_KIT_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="65" r="18" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><circle cx="32" cy="50" r="10" fill="currentColor" fill-opacity="0.25" stroke-width="2"/><circle cx="72" cy="58" r="12" fill="currentColor" fill-opacity="0.2" stroke-width="2"/><circle cx="42" cy="35" r="9" fill="currentColor" fill-opacity="0.2" stroke-width="2"/><circle cx="58" cy="35" r="9" fill="currentColor" fill-opacity="0.2" stroke-width="2"/><circle cx="18" cy="40" r="8" stroke-width="2" stroke-dasharray="2 3"/><circle cx="25" cy="22" r="11" stroke-width="1.5" stroke-dasharray="1 4"/><circle cx="78" cy="28" r="12" stroke-width="1.5" stroke-dasharray="1 4"/></svg>`;
-const KEYS_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5" y="25" width="90" height="50" rx="4" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><rect x="10" y="32" width="80" height="20" rx="2" stroke-width="2"/><path d="M10 52 V68 M18 52 V68 M26 52 V68 M34 52 V68 M42 52 V68 M50 52 V68 M58 52 V68 M66 52 V68 M74 52 V68 M82 52 V68 M90 52 V68" stroke-width="1.5"/><path d="M14 52 V60 M22 52 V60 M38 52 V60 M46 52 V60 M54 52 V60 M70 52 V60 M78 52 V60" stroke-width="3"/></svg>`;
-const GUITAR_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M45 40 C 75 35, 85 55, 65 65 C 85 85, 65 95, 45 90 C 25 95, 15 85, 30 65 C 15 55, 25 35, 45 40 Z" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><rect x="42" y="10" width="8" height="35" fill="currentColor" fill-opacity="0.3" stroke-width="2"/><rect x="39" y="2" width="14" height="8" rx="2" stroke-width="2"/><circle cx="47" cy="65" r="9" fill="currentColor" fill-opacity="0.25" stroke-width="2"/><path d="M45 10 V45 M49 10 V45" stroke-width="1" stroke-opacity="0.5"/></svg>`;
-const HORNS_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="25" cy="50" r="16" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><path d="M41 50 H75 L88 25 V75 L75 50" fill="currentColor" fill-opacity="0.25" stroke-width="3"/><line x1="55" y1="40" x2="55" y2="60" stroke-width="2"/><line x1="65" y1="40" x2="65" y2="60" stroke-width="2"/></svg>`;
-const MUSICIAN_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="30" r="14" fill="currentColor" fill-opacity="0.25" stroke-width="3"/><path d="M25 85 C 25 55, 40 48, 50 48 C 60 48, 75 55, 75 85" fill="currentColor" fill-opacity="0.15" stroke-width="3"/></svg>`;
-const POWER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="15" width="70" height="70" rx="8" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><circle cx="35" cy="35" r="6" stroke-width="2"/><circle cx="65" cy="35" r="6" stroke-width="2"/><circle cx="35" cy="65" r="6" stroke-width="2"/><circle cx="65" cy="65" r="6" stroke-width="2"/><path d="M50 40 V60 M40 50 H60" stroke-width="2" stroke-opacity="0.5"/></svg>`;
-const GENERIC_INST_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="40" fill="currentColor" fill-opacity="0.1" stroke-width="3"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity="0.2"/></svg>`;
-const RISER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><rect x="5" y="5" width="90" height="90" rx="4" fill="currentColor" fill-opacity="0.1" stroke-width="4"/><line x1="5" y1="5" x2="95" y2="95" stroke-width="2" stroke-opacity="0.3"/><line x1="95" y1="5" x2="5" y2="95" stroke-width="2" stroke-opacity="0.3"/></svg>`;
-const DJ_DECK_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round"><rect x="5" y="20" width="90" height="60" rx="6" fill="currentColor" fill-opacity="0.15" stroke-width="3"/><circle cx="25" cy="50" r="16" stroke-width="2"/><circle cx="25" cy="50" r="6" fill="currentColor"/><circle cx="75" cy="50" r="16" stroke-width="2"/><circle cx="75" cy="50" r="6" fill="currentColor"/><rect x="45" y="25" width="10" height="50" rx="2" stroke-width="2"/><circle cx="50" cy="60" r="3" fill="currentColor"/><circle cx="50" cy="35" r="3" fill="currentColor"/><circle cx="50" cy="45" r="3" fill="currentColor"/></svg>`;
+const DRUM_FILL_SVG = WEDGE_SVG; // reuse wedge for drum fill for now
+const MIXER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="20" width="80" height="60" rx="6" stroke-width="3"/><line x1="25" y1="35" x2="25" y2="65" stroke-width="3"/><line x1="50" y1="35" x2="50" y2="65" stroke-width="3"/><line x1="75" y1="35" x2="75" y2="65" stroke-width="3"/></svg>`;
+const MIC_SVG = STAND_STRAIGHT_SVG;
+const HORNS_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 50 H75 L85 30 V70 L75 50" stroke-width="3"/><circle cx="25" cy="50" r="15" stroke-width="3"/></svg>`;
+const MUSICIAN_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="30" r="16" stroke-width="3"/><path d="M 25 85 C 25 50, 75 50, 75 85" stroke-width="3"/></svg>`;
+const GENERIC_INST_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="40" stroke-width="3"/><circle cx="50" cy="50" r="16" stroke-width="3"/></svg>`;
+const RISER_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><rect x="10" y="10" width="80" height="80" rx="4" stroke-width="3"/><line x1="10" y1="10" x2="90" y2="90" stroke-width="3"/><line x1="90" y1="10" x2="10" y2="90" stroke-width="3"/></svg>`;
+
 
 const STATIC_LEGEND_ITEMS: LegendItem[] = [
     { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 2x2m', size: { width: 2.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🏗️ Pedane', symbol: RISER_SVG, label: 'Pedana 3x2m', size: { width: 3.0, height: 2.0 }, type: 'riser', color: null, isGroup: false, groupKeywords: null, musicianId: null },
+    { category: '🏗️ Pedane', symbol: CARPET_SVG, label: 'Tappeto', size: { width: 2.0, height: 1.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: WEDGE_SVG, label: 'Monitor', isSmall: false, size: { width: 0.7, height: 0.5 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: DRUM_FILL_SVG, label: 'Drum Fill', size: { width: 0.8, height: 0.6 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
     { category: '🎚️ Audio', symbol: STAGE_BOX_SVG, label: 'Stage Box', isSmall: true, size: { width: 0.4, height: 0.25 }, type: 'static', color: null, isGroup: false, groupKeywords: null, musicianId: null },
@@ -68,7 +75,7 @@ const STATIC_LEGEND_ITEMS: LegendItem[] = [
 const INPUT_LEGEND_MAP = [
     { keywords: ['vocal', 'voce', 'vox', 'coro', 'singer', 'cantante'], symbol: MIC_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['guitar', 'gtr', 'chitarra', 'lead guitar', 'rhythm guitar', 'acustica', 'acoustic'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
-    { keywords: ['bass', 'basso'], symbol: GUITAR_SVG, size: { width: 0.7, height: 0.5 } },
+    { keywords: ['bass', 'basso'], symbol: BASS_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['keys', 'tastiera', 'piano', 'synth', 'organ', 'organo', 'hammond', 'leslie'], symbol: KEYS_SVG, size: { width: 1.4, height: 0.6 } },
     { keywords: ['sax', 'tromba', 'trombone', 'fiati', 'trumpet', 'horn', 'baritone', 'alto', 'tenor'], symbol: HORNS_SVG, size: { width: 0.7, height: 0.5 } },
     { keywords: ['drum', 'batteria', 'kick', 'snare', 'hi-hat', 'hihat', 'overhead', 'tom', 'floor tom', 'ride', 'cymbals'], symbol: DRUM_KIT_SVG, size: { width: 1.8, height: 1.5 } },
@@ -84,6 +91,7 @@ const STATIC_SYMBOL_MAP = [
     { keywords: ['mixer'], symbol: MIXER_SVG },
     { keywords: ['power'], symbol: POWER_SVG },
     { keywords: ['pedana', 'riser'], symbol: RISER_SVG },
+    { keywords: ['tappeto', 'carpet'], symbol: CARPET_SVG },
 ];
 
 const DEFAULT_STAGE_WIDTH = 10;
@@ -194,49 +202,74 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
 
     const isRiser = isRiserElement(element);
     const showLabelBelow = asPositiveNumber(element.y, 50) < 82;
+    const tiltAngle = 55; // Match the stage tilt angle for perfectly vertical standees
     const is3d = is3dView;
     const currentZ = zOffset || 0;
     const boxDepth = isRiser ? 20 : 0;
     const billboardZ = is3d && !isRiser ? heightPx / 2 : 0;
 
+    // In 2D, elements on a riser should have a higher z-index than the riser itself.
+    const zIndexClass = isRiser ? "z-0" : (currentZ > 0 ? "z-20" : "z-10");
+
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group", isReadOnly ? "cursor-default" : "cursor-move", isRiser ? "z-0" : "z-10", isSelected && "z-20")} 
+            className={cn("absolute select-none group", isReadOnly ? "cursor-default" : "cursor-move", zIndexClass, isSelected && "z-30")} 
             style={{ 
                 left: `${element.x}%`, 
                 top: `${element.y}%`, 
                 width: `${widthPx}px`, 
                 height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) translateZ(${currentZ + billboardZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? 'rotateX(-58deg)' : ''}`,
-                transformOrigin: 'center center',
-                transformStyle: 'preserve-3d'
+                transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? `rotateX(-${tiltAngle}deg)` : ''}`,
+                transformOrigin: (!isRiser && is3d) ? 'bottom center' : 'center center',
+                transformStyle: 'preserve-3d',
+                transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease'
             }} 
             onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
         >
+            {is3d && !isRiser && (
+                <div 
+                    className="absolute pointer-events-none rounded-[100%] transition-all duration-400"
+                    style={{
+                        width: '100%',
+                        height: '30%',
+                        top: '100%',
+                        left: '0',
+                        background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 75%)',
+                        transform: `translateZ(${-1}px) rotateX(${tiltAngle}deg) scale(1.6)`,
+                        filter: 'blur(8px)',
+                        opacity: isSelected ? 0.4 : 0.7
+                    }}
+                />
+            )}
             <div 
                 className={cn(
-                    "w-full h-full flex flex-col items-center justify-center transition-all duration-300",
+                    "w-full h-full flex flex-col items-center justify-center transition-all duration-400",
                     isRiser 
-                        ? "bg-gradient-to-br from-muted/40 to-muted/10 rounded-sm backdrop-blur-md border border-white/10"
-                        : "border border-white/20 backdrop-blur-xl bg-gradient-to-br from-background/90 to-background/50 rounded-lg group-hover:-translate-y-0.5"
+                        ? "rounded-md backdrop-blur-xl"
+                        : "rounded-xl group-hover:-translate-y-1.5"
                 )} 
                 style={{
                     ...(isRiser ? {
-                        backgroundColor: hexToRgba(element.color, 0.12) || undefined,
-                        borderColor: hexToRgba(element.color, 0.5) || undefined,
+                        backgroundColor: hexToRgba(element.color, 0.15) || 'rgba(30,30,35,0.85)',
+                        border: `1px solid ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.15)'}`,
+                        borderTop: `1px solid ${hexToRgba(element.color, 0.7) || 'rgba(255,255,255,0.3)'}`,
                         color: element.color || 'currentColor',
                         fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
+                        backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
                         boxShadow: is3dView
-                            ? `inset 0 2px 8px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.5), 0 2px 0 0 ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.08)'}`
+                            ? `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 0 15px ${hexToRgba(element.color, 0.1) || 'rgba(255,255,255,0.05)'}`
                             : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
                     } : { 
-                        backgroundColor: hexToRgba(element.color, 0.9) || 'hsl(var(--card)/0.9)', 
-                        color: element.color ? 'white' : 'currentColor', 
+                        backgroundColor: is3d ? 'transparent' : (hexToRgba(element.color, 0.85) || 'rgba(20,20,25,0.85)'), 
+                        backdropFilter: is3d ? 'none' : 'blur(12px)',
+                        border: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.5) || 'rgba(255,255,255,0.15)'}`,
+                        borderTop: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.8) || 'rgba(255,255,255,0.4)'}`,
+                        color: element.color ? element.color : 'white', 
                         fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
-                        boxShadow: is3dView
-                            ? `inset 0 1px 1px rgba(255,255,255,0.15), 0 12px 30px rgba(0,0,0,0.6), 0 2px 0 0 ${hexToRgba(element.color, 0.25) || 'rgba(255,255,255,0.05)'}`
-                            : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)'
+                        backgroundImage: is3d ? 'none' : `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.4) 100%)`,
+                        boxShadow: is3d ? 'none' : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)',
+                        filter: is3d ? 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' : 'none'
                     })
                 }}
               >
@@ -250,15 +283,15 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 <>
                     <div 
                         className="absolute bottom-0 left-0 w-full"
-                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(90deg)', backgroundColor: hexToRgba(element.color, 0.4) || 'rgba(50,50,50,0.4)', backdropFilter: 'blur(4px)', borderBottom: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ height: `${boxDepth}px`, transformOrigin: 'top center', transform: 'rotateX(-90deg)', backgroundColor: hexToRgba(element.color, 0.6) || 'rgba(15,15,20,0.9)', backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(0,0,0,0.5))', backdropFilter: is3d ? 'none' : 'blur(8px)', border: '1px solid rgba(255,255,255,0.05)', borderTop: 'none' }}
                     />
                     <div 
                         className="absolute top-0 right-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: hexToRgba(element.color, 0.25) || 'rgba(50,50,50,0.3)', backdropFilter: 'blur(4px)', borderRight: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'right center', transform: 'rotateY(90deg)', backgroundColor: hexToRgba(element.color, 0.5) || 'rgba(15,15,20,0.9)', backgroundImage: 'linear-gradient(to right, rgba(0,0,0,0.2), rgba(0,0,0,0.6))', backdropFilter: is3d ? 'none' : 'blur(8px)', border: '1px solid rgba(255,255,255,0.08)', borderLeft: 'none' }}
                     />
                     <div 
                         className="absolute top-0 left-0 h-full"
-                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: hexToRgba(element.color, 0.18) || 'rgba(50,50,50,0.2)', backdropFilter: 'blur(4px)', borderLeft: '1px solid rgba(255,255,255,0.1)' }}
+                        style={{ width: `${boxDepth}px`, transformOrigin: 'left center', transform: 'rotateY(-90deg)', backgroundColor: hexToRgba(element.color, 0.5) || 'rgba(10,10,15,0.85)', backgroundImage: 'linear-gradient(to left, rgba(0,0,0,0.2), rgba(0,0,0,0.7))', backdropFilter: is3d ? 'none' : 'blur(8px)', border: '1px solid rgba(255,255,255,0.05)', borderRight: 'none' }}
                     />
                 </>
             )}
@@ -281,10 +314,10 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                 className="absolute flex flex-col items-center pointer-events-none transition-all duration-300"  
                 style={{ 
                     left: '50%', 
-                    transform: `translate(-50%, 0) ${is3d ? 'translateZ(60px)' : ''}`, 
+                    transform: `translate(-50%, 0) ${is3d ? (isRiser ? 'translateZ(25px)' : 'translateZ(2px)') : ''}`, 
                     transformOrigin: 'center center',
                     zIndex: 30,
-                    ...(showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })
+                    ...(is3d && !isRiser ? { top: '-20px' } : (showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` }))
                 }}
             >
                     <div className="flex flex-col items-center bg-background/95 backdrop-blur-xl px-3 py-1.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 ring-1 ring-black/5">
@@ -302,13 +335,52 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     );
 });
 
-export default function StagePlotSection({ stageElements, setStageElements, stageSettings, setStageSettings, inputs, onUpdateElement, selectedElementIds, setSelectedElementIds, musicianGroups, iemMixes, isStageLocked, setIsStageLocked, isSidebarCollapsed, isReadOnly, onAddInput }: any) {
+export default function StagePlotSection({ stageElements, setStageElements, stageSettings, setStageSettings, inputs, onUpdateElement, selectedElementIds, setSelectedElementIds, musicianGroups, iemMixes, isSidebarCollapsed, isReadOnly, onAddInput }: any) {
     const designerAreaRef = React.useRef<HTMLDivElement>(null);
     const layoutContainerRef = React.useRef<HTMLDivElement>(null);
     const sectionRef = React.useRef<HTMLDivElement>(null);
     const [is3dView, setIs3dView] = React.useState(false);
+    const [isStageLocked, setIsStageLockedLocal] = React.useState(false);
     const [isFullscreen, setIsFullscreen] = React.useState(false);
     const [snapToGrid, setSnapToGrid] = React.useState(true);
+    
+    const [history, setHistory] = React.useState<any[][]>([stageElements || []]);
+    const [historyIndex, setHistoryIndex] = React.useState(0);
+
+    const saveToHistory = React.useCallback((newElements: any[]) => {
+        setHistory(prev => {
+            const newHistory = prev.slice(0, historyIndex + 1);
+            newHistory.push(newElements);
+            if (newHistory.length > 30) newHistory.shift();
+            return newHistory;
+        });
+        setHistoryIndex(prev => Math.min(prev + 1, 30));
+    }, [historyIndex]);
+
+    const handleSetStageElements = React.useCallback((action: any) => {
+        setStageElements((prev: any) => {
+            const next = typeof action === 'function' ? action(prev) : action;
+            saveToHistory(next);
+            return next;
+        });
+    }, [setStageElements, saveToHistory]);
+
+    const handleUndo = () => {
+        if (historyIndex > 0) {
+            const newIndex = historyIndex - 1;
+            setHistoryIndex(newIndex);
+            setStageElements(history[newIndex]);
+        }
+    };
+
+    const handleRedo = () => {
+        if (historyIndex < history.length - 1) {
+            const newIndex = historyIndex + 1;
+            setHistoryIndex(newIndex);
+            setStageElements(history[newIndex]);
+        }
+    };
+
     const [editingElementId, setEditingElementId] = React.useState<string | null>(null);
     const [editText, setEditText] = React.useState('');
     const dragActionRef = React.useRef<any>({ type: null, startX: 0, startY: 0, initialPositions: new Map() });
@@ -447,14 +519,23 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                 return el;
             }));
         };
-        const handleUp = () => { dragActionRef.current.type = null; };
+        const handleUp = () => { 
+            if (dragActionRef.current.type === 'dragging') {
+                // save to history after drag
+                setStageElements((prev: any) => {
+                    saveToHistory(prev);
+                    return prev;
+                });
+            }
+            dragActionRef.current.type = null; 
+        };
         window.addEventListener('mousemove', handleMove); 
         window.addEventListener('mouseup', handleUp);
         return () => { 
             window.removeEventListener('mousemove', handleMove); 
             window.removeEventListener('mouseup', handleUp); 
         };
-    }, [setStageElements, snapToGrid, is3dView]);
+    }, [setStageElements, snapToGrid, is3dView, saveToHistory]);
 
     return (
         <Collapsible defaultOpen>
@@ -538,7 +619,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         <Button 
                                             variant={isStageLocked ? "default" : "outline"} 
                                             size="icon" 
-                                            onClick={() => setIsStageLocked(!isStageLocked)} 
+                                            onClick={() => setIsStageLockedLocal(!isStageLocked)} 
                                             className={cn("h-9 w-9 rounded-lg transition-all shadow-sm", isStageLocked && "bg-blue-600 hover:bg-blue-700 text-white")}
                                         >
                                             {isStageLocked ? <Lock className="h-4 w-4"/> : <Unlock className="h-4 w-4"/>}
@@ -562,10 +643,43 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <TooltipContent>Snap to Grid</TooltipContent>
                                 </Tooltip>
                                 )}
+                                {!isReadOnly && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button 
+                                            variant="outline" 
+                                            size="icon" 
+                                            onClick={handleUndo} 
+                                            disabled={historyIndex <= 0}
+                                            className="h-9 w-9 rounded-lg transition-all shadow-sm"
+                                        >
+                                            <Undo2 className="h-4 w-4"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Undo</TooltipContent>
+                                </Tooltip>
+                                )}
+                                {!isReadOnly && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button 
+                                            variant="outline" 
+                                            size="icon" 
+                                            onClick={handleRedo} 
+                                            disabled={historyIndex >= history.length - 1}
+                                            className="h-9 w-9 rounded-lg transition-all shadow-sm"
+                                        >
+                                            <Redo2 className="h-4 w-4"/>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Redo</TooltipContent>
+                                </Tooltip>
+                                )}
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button 
                                             variant={is3dView ? "default" : "outline"} 
+
                                             size="icon" 
                                             onClick={() => setIs3dView(!is3dView)} 
                                             className={cn("h-9 w-9 rounded-lg transition-all shadow-sm", is3dView && "bg-primary text-white")}
@@ -586,29 +700,35 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 <div className="bg-muted/50 rounded-xl p-2 border space-y-2 overflow-hidden flex flex-col h-full max-h-[600px]">
                                     <h3 className="font-bold text-center text-[8px] uppercase tracking-widest text-muted-foreground mb-1">Libreria Elementi</h3>
                                     <div className="space-y-3 overflow-y-auto pr-1">
-                                        {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
-                                            <div key={cat} className="space-y-1">
-                                                <Label className="text-[8px] font-medium tracking-wider uppercase text-muted-foreground">{cat}</Label>
-                                                <div className="grid grid-cols-1 gap-1">
-                                                    {legendItems.filter(i => i.category === cat).map(i => (
-                                                            <div 
-                                                                key={i.label} 
-                                                                draggable 
-                                                                onDragStart={e => e.dataTransfer.setData('application/json', JSON.stringify(i))} 
-                                                                className="flex items-center gap-2 p-1.5 rounded-lg border border-border/50 bg-card/50 backdrop-blur-sm cursor-grab text-[10px] hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 active:cursor-grabbing group"
-                                                            >
-                                                            <div 
-                                                                className="text-xs w-5 h-5 flex items-center justify-center rounded-sm group-hover:bg-primary/10 transition-colors shrink-0"
-                                                                style={{ backgroundColor: i.color ? `${i.color}20` : undefined }}
-                                                            >
-                                                                {i.symbol.startsWith('<svg') ? <div className="w-3.5 h-3.5 text-primary" dangerouslySetInnerHTML={{ __html: i.symbol }} /> : <span>{i.symbol}</span>}
-                                                            </div>
-                                                            <span className="font-bold truncate leading-none">{i.label}</span>
+                                        <Accordion type="multiple" defaultValue={Array.from(new Set(legendItems.map(i => i.category)))}>
+                                            {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
+                                                <AccordionItem value={cat} key={cat} className="border-b-0 border-border/50 bg-background/50 backdrop-blur-sm rounded-lg mb-2 overflow-hidden shadow-sm">
+                                                    <AccordionTrigger className="px-3 py-2 text-[10px] font-bold tracking-wider uppercase text-muted-foreground hover:no-underline hover:bg-muted/50 data-[state=open]:bg-muted/50">
+                                                        {cat}
+                                                    </AccordionTrigger>
+                                                    <AccordionContent className="px-3 pb-3 pt-1">
+                                                        <div className="grid grid-cols-1 gap-1.5">
+                                                            {legendItems.filter(i => i.category === cat).map(i => (
+                                                                <div 
+                                                                    key={i.label} 
+                                                                    draggable 
+                                                                    onDragStart={e => e.dataTransfer.setData('application/json', JSON.stringify(i))} 
+                                                                    className="flex items-center gap-2 p-1.5 rounded-md border border-border/50 bg-card/80 backdrop-blur-sm cursor-grab text-[10px] hover:border-primary/40 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 active:cursor-grabbing group"
+                                                                >
+                                                                    <div 
+                                                                        className="text-xs w-6 h-6 flex items-center justify-center rounded-sm group-hover:bg-primary/10 transition-colors shrink-0"
+                                                                        style={{ backgroundColor: i.color ? `${i.color}20` : undefined }}
+                                                                    >
+                                                                        {i.symbol.startsWith('<svg') ? <div className="w-4 h-4 text-primary drop-shadow-sm" dangerouslySetInnerHTML={{ __html: i.symbol }} /> : <span>{i.symbol}</span>}
+                                                                    </div>
+                                                                    <span className="font-semibold truncate leading-none">{i.label}</span>
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        ))}
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            ))}
+                                        </Accordion>
                                     </div>
                                     <div className="pt-2 mt-auto border-t">
                                         <AlertDialog>
@@ -622,7 +742,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
                                                     <AlertDialogCancel>Annulla</AlertDialogCancel>
-                                                    <AlertDialogAction className="bg-destructive" onClick={() => setStageElements([])}>Conferma</AlertDialogAction>
+                                                    <AlertDialogAction className="bg-destructive" onClick={() => handleSetStageElements([])}>Conferma</AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
@@ -631,22 +751,22 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                             </div>
                             )}
                             <div 
-                                style={is3dView ? { perspective: '800px', paddingTop: '100px', paddingBottom: '10px' } : {}} 
-                                className={cn("transition-all duration-500", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
+                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : {}} 
+                                className={cn("transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
                             >
-                                <div 
-                                    id="stage-plot-render-area" 
-                                    className={cn("relative bg-card rounded-xl shadow-2xl border-2 flex flex-col mx-auto transition-transform duration-700", is3dView ? "overflow-visible" : "overflow-hidden")}
-                                    style={{ 
-                                        width: `${stageWidthPx}px`, 
-                                        ...(is3dView ? { 
-                                            transform: 'rotateX(58deg)', 
-                                            transformStyle: 'preserve-3d', 
-                                            transformOrigin: 'bottom center', 
-                                            boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
-                                        } : {})
-                                    }}
-                                >
+                                    <div 
+                                        id="stage-plot-render-area" 
+                                        className={cn("relative bg-card mx-auto transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2")}
+                                        style={{ 
+                                            width: `${stageWidthPx}px`, 
+                                            ...(is3dView ? { 
+                                                transform: 'rotateX(55deg)', 
+                                                transformStyle: 'preserve-3d', 
+                                                transformOrigin: 'bottom center', 
+                                                boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
+                                            } : {})
+                                        }}
+                                    >
                                     <div 
                                         ref={designerAreaRef} 
                                         className={cn(
@@ -662,23 +782,26 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             backgroundSize: snapToGrid
                                                 ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
-                                            boxShadow: 'inset 0 0 60px rgba(0,0,0,0.15)',
-                                            border: '4px solid hsl(var(--muted-foreground)/0.15)',
-                                            borderBottomWidth: '14px',
-                                            borderBottomColor: 'hsl(var(--muted-foreground)/0.4)',
                                             ...(is3dView ? {
                                                 transformStyle: 'preserve-3d',
+                                                borderRadius: '8px',
+                                                boxShadow: '0 30px 60px -15px rgba(0,0,0,0.8), 0 50px 100px -20px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.15)',
+                                                border: '1px solid rgba(255,255,255,0.1)',
+                                                borderTop: '1px solid rgba(255,255,255,0.2)',
                                                 background: [
-                                                    'radial-gradient(ellipse 30% 60% at 25% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',
-                                                    'radial-gradient(ellipse 30% 60% at 75% 100%, rgba(255,220,100,0.08) 0%, transparent 70%)',
-                                                    'radial-gradient(ellipse 50% 70% at 50% 100%, rgba(255,255,255,0.06) 0%, transparent 60%)',
-                                                    'linear-gradient(to bottom, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0.05) 100%)',
+                                                    'radial-gradient(ellipse 60% 80% at 50% 100%, rgba(0, 180, 255, 0.08) 0%, transparent 60%)', // Neon floor glow
+                                                    'linear-gradient(to bottom, rgba(15, 15, 20, 0.95) 0%, rgba(20, 20, 25, 0.98) 100%)', // Dark sleek base
                                                     ...(snapToGrid ? [
-                                                        `repeating-linear-gradient(to right, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
-                                                        `repeating-linear-gradient(to bottom, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
+                                                        `repeating-linear-gradient(to right, rgba(0, 180, 255, 0.04) 0px, rgba(0, 180, 255, 0.04) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
+                                                        `repeating-linear-gradient(to bottom, rgba(0, 180, 255, 0.04) 0px, rgba(0, 180, 255, 0.04) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
                                                     ] : [])
                                                 ].join(', '),
-                                            } : {})
+                                            } : {
+                                                boxShadow: 'inset 0 0 60px rgba(0,0,0,0.15)',
+                                                border: '4px solid hsl(var(--muted-foreground)/0.15)',
+                                                borderBottomWidth: '14px',
+                                                borderBottomColor: 'hsl(var(--muted-foreground)/0.4)',
+                                            })
                                         }}
                                         onDrop={isReadOnly ? undefined : e => {
                                             e.preventDefault();
@@ -686,25 +809,25 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             if (!data || !designerAreaRef.current) return;
                                             const item = JSON.parse(data);
                                             const rect = designerAreaRef.current.getBoundingClientRect();
-                                            // Stage is rotateX(58deg) from bottom-center.
-                                            // getBoundingClientRect() returns the projected (compressed) rect.
-                                            const TILT_ANGLE_RAD = 58 * Math.PI / 180;
+                                            const TILT_ANGLE_RAD = 55 * Math.PI / 180;
                                             let x = ((e.clientX - rect.left) / rect.width) * 100;
                                             const stageOriginalHeight = designerAreaRef.current.offsetHeight;
                                             let y = is3dView
                                                 ? ((e.clientY - rect.top) / (rect.height || 1)) * 100 * (rect.height / stageOriginalHeight) * (1 / Math.cos(TILT_ANGLE_RAD))
                                                 : ((e.clientY - rect.top) / rect.height) * 100;
+                                            let finalY = y;
+                                            let finalX = x;
                                             if (snapToGrid) {
-                                                x = Math.round(x / 2.5) * 2.5;
-                                                y = Math.round(y / 2.5) * 2.5;
+                                                finalX = Math.round(x / 2.5) * 2.5;
+                                                finalY = Math.round(y / 2.5) * 2.5;
                                             }
-                                            y = Math.max(0, Math.min(100, y));
-                                            x = Math.max(0, Math.min(100, x));
-                                            setStageElements((p: any) => [...p, {
+                                            finalY = Math.max(0, Math.min(100, finalY));
+                                            finalX = Math.max(0, Math.min(100, finalX));
+                                            handleSetStageElements((p: any) => [...p, {
                                                 id: Date.now().toString(),
                                                 symbol: item.symbol,
                                                 label: item.label,
-                                                x, y,
+                                                x: finalX, y: finalY,
                                                 width: item.size.width,
                                                 height: item.size.height,
                                                 type: item.type,
@@ -719,23 +842,41 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         }}
                                         onDragOver={isReadOnly ? undefined : e => e.preventDefault()}
                                     >
-                                        {stageElements.map((el: any) => {
+                                        {is3dView && (
+                                            <>
+                                                <div 
+                                                    className="absolute bottom-0 left-0 w-full pointer-events-none"
+                                                    style={{ height: '40px', transformOrigin: 'top center', transform: 'rotateX(-90deg)', background: 'linear-gradient(to bottom, #1e2025, #0a0b0d)', border: '1px solid rgba(255,255,255,0.08)', borderTop: 'none', boxShadow: 'inset 0 20px 20px -10px rgba(0,0,0,0.5)' }}
+                                                />
+                                                <div 
+                                                    className="absolute top-0 right-0 h-full pointer-events-none"
+                                                    style={{ width: '40px', transformOrigin: 'right center', transform: 'rotateY(90deg)', background: 'linear-gradient(to right, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderLeft: 'none' }}
+                                                />
+                                                <div 
+                                                    className="absolute top-0 left-0 h-full pointer-events-none"
+                                                    style={{ width: '40px', transformOrigin: 'left center', transform: 'rotateY(-90deg)', background: 'linear-gradient(to left, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderRight: 'none' }}
+                                                />
+                                            </>
+                                        )}
+                                        {stageElements.slice().sort((a: any, b: any) => {
+                                            const aIsRiser = isRiserElement(a) ? 1 : 0;
+                                            const bIsRiser = isRiserElement(b) ? 1 : 0;
+                                            return bIsRiser - aIsRiser; // risers (-1) come before non-risers
+                                        }).map((el: any) => {
                                             let zOffset = 0;
                                             const isRiser = isRiserElement(el);
-                                            if (is3dView) {
-                                                if (isRiser) {
-                                                    zOffset = 20;
-                                                } else {
-                                                    const risers = stageElements.filter(isRiserElement);
-                                                    const isOnRiser = risers.some((r: any) => {
-                                                        const rWidthPct = (asPositiveNumber(r.width, 0.6) * stageScale / stageWidthPx) * 100;
-                                                        const rHeightPct = (asPositiveNumber(r.height, 0.5) * stageScale / stageDepthPx) * 100;
-                                                        return el.x >= r.x - rWidthPct/2 && el.x <= r.x + rWidthPct/2 &&
-                                                               el.y >= r.y - rHeightPct/2 && el.y <= r.y + rHeightPct/2;
-                                                    });
-                                                    if (isOnRiser) zOffset = 20;
-                                                }
+                                            const risers = stageElements.filter(isRiserElement);
+                                            
+                                            if (!isRiser) {
+                                                const isOnRiser = risers.some((r: any) => {
+                                                    const rWidthPct = (asPositiveNumber(r.width, 2.0) / stageWidthMeters) * 100;
+                                                    const rHeightPct = (asPositiveNumber(r.height, 2.0) / stageDepthMeters) * 100;
+                                                    return el.x >= r.x - rWidthPct/2 && el.x <= r.x + rWidthPct/2 &&
+                                                           el.y >= r.y - rHeightPct/2 && el.y <= r.y + rHeightPct/2;
+                                                });
+                                                if (isOnRiser) zOffset = 21; 
                                             }
+                                            
                                             return (
                                                 <DraggableStageElement 
                                                     key={el.id} 
@@ -744,8 +885,19 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                     zOffset={zOffset}
                                                     isSelected={selectedElementIds.has(el.id)} 
                                                 onMouseDown={handleMouseDown} 
-                                                onDelete={(id: string) => setStageElements((p: any) => p.filter((x: any) => x.id !== id))} 
-                                                onUpdate={onUpdateElement} 
+                                                onDelete={(id: string) => handleSetStageElements((p: any) => p.filter((x: any) => x.id !== id))} 
+                                                onUpdate={(id: string, updates: any) => {
+                                                    // Since onUpdate might be handled in parent, we also want to intercept it for history if we manage stageElements locally. 
+                                                    // But onUpdateElement is passed as a prop `onUpdateElement(id, newData)`.
+                                                    // Let's call the parent's function, then add to history next frame.
+                                                    onUpdateElement(id, updates);
+                                                    setTimeout(() => {
+                                                        setStageElements((prev: any) => {
+                                                            saveToHistory(prev);
+                                                            return prev;
+                                                        });
+                                                    }, 50);
+                                                }} 
                                                 onOpenEdit={(id: string) => { 
                                                     const element = stageElements.find((x: any) => x.id === id); 
                                                     setEditText(element?.label || ''); 

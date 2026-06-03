@@ -252,7 +252,6 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
             filter: is3d ? (isFrontView ? 'drop-shadow(0 6px 10px rgba(0,0,0,0.6))' : 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))') : 'none'
         };
     }
-    }
 
     return (
         <div 

@@ -349,7 +349,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
 });
 
 // ── TRUE FRONT-OF-HOUSE ELEVATION VIEW ────────────────────────────────────────
-const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageDepthPx, stageScale, stageWidthMeters, musicianGroups, iemMixes, isRiserElement, getStageElementSymbol, onMouseDown, onUpdate, onDelete, onOpenEdit, selectedElementIds, isReadOnly }: any) => {
+const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageDepthPx, stageScale, stageWidthMeters, musicianGroups, iemMixes, isRiserElement, getStageElementSymbol, onMouseDown, onUpdate, onDelete, onOpenEdit, selectedElementIds, isReadOnly, frontRef }: any) => {
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
     const stageH = Math.max(stageDepthPx * 0.55, 220); // display height
     const stageW = stageWidthPx;
@@ -366,7 +366,7 @@ const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageD
     const spots = [10, 25, 50, 75, 90];
 
     return (
-        <div className="relative mx-auto overflow-hidden rounded-xl" style={{ width: stageW, height: stageH, boxShadow: '0 0 0 2px rgba(255,255,255,0.08), 0 30px 80px rgba(0,0,0,0.9)' }}>
+        <div ref={frontRef} className="relative mx-auto overflow-hidden rounded-xl" style={{ width: stageW, height: stageH, boxShadow: '0 0 0 2px rgba(255,255,255,0.08), 0 30px 80px rgba(0,0,0,0.9)' }}>
             {/* ── BACKDROP / CYCORAMA ── */}
             <div className="absolute inset-0" style={{
                 background: 'linear-gradient(to bottom, #08080f 0%, #0d0d18 40%, #12121e 70%, #1a1a28 100%)'
@@ -452,8 +452,9 @@ const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageD
 
                 // X position: directly from element.x (0-100%)  
                 const screenX = (el.x / 100) * stageW;
-                // Y position: floor line minus perspective offset — closer elements sit lower
-                const floorY = stageH * 0.88; // floor line position
+                // Y position: floor line minus perspective offset — closer elements sit lower.
+                // Floor expands from 75% to 92% of the height based on depth.
+                const floorY = stageH * (0.75 + 0.17 * depthRatio); 
                 const screenY = floorY - elHPx + (isRiser ? 0 : 0); // sit on floor
 
                 const zIdx = isRiser ? 8 : 10 + Math.round(depthRatio * 20);
@@ -578,6 +579,7 @@ const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageD
 export default function StagePlotSection({ stageElements, setStageElements, stageSettings, setStageSettings, inputs, onUpdateElement, selectedElementIds, setSelectedElementIds, musicianGroups, iemMixes, isSidebarCollapsed, isReadOnly, onAddInput }: any) {
     const designerAreaRef = React.useRef<HTMLDivElement>(null);
     const layoutContainerRef = React.useRef<HTMLDivElement>(null);
+    const frontElevationRef = React.useRef<HTMLDivElement>(null);
     const sectionRef = React.useRef<HTMLDivElement>(null);
     const [viewMode, setViewMode] = React.useState<'2d' | '3d' | 'front'>('2d');
     const is3dView = viewMode === '3d';
@@ -748,9 +750,14 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         const yFactor = is3dView ? 1 / Math.cos(TILT_ANGLE_RAD) : 1; // ~1.887
 
         const handleMove = (e: MouseEvent) => {
-            if (dragActionRef.current.type !== 'dragging' || !designerAreaRef.current) return;
-            const dx = ((e.clientX - dragActionRef.current.startX) / designerAreaRef.current.offsetWidth) * 100;
-            const dy = ((e.clientY - dragActionRef.current.startY) / designerAreaRef.current.offsetHeight) * 100 * yFactor;
+            const areaRef = isFrontView ? frontElevationRef : designerAreaRef;
+            if (dragActionRef.current.type !== 'dragging' || !areaRef.current) return;
+            const dx = ((e.clientX - dragActionRef.current.startX) / areaRef.current.offsetWidth) * 100;
+            
+            // In FrontElevationView, the depth (100%) is mapped to roughly 17% of the view height.
+            // So if you drag vertically across 17% of the view height, it should correspond to 100% depth delta.
+            const dyFactor = isFrontView ? (100 / 17) : yFactor;
+            const dy = ((e.clientY - dragActionRef.current.startY) / areaRef.current.offsetHeight) * 100 * dyFactor;
             
             setStageElements((prev: any) => prev.map((el: any) => {
                 const init = dragActionRef.current.initialPositions.get(el.id);
@@ -985,7 +992,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 <div className="bg-muted/50 rounded-xl p-2 border space-y-2 overflow-hidden flex flex-col h-full max-h-[600px]">
                                     <h3 className="font-bold text-center text-[8px] uppercase tracking-widest text-muted-foreground mb-1">Libreria Elementi</h3>
                                     <div className="space-y-3 overflow-y-auto pr-1">
-                                        <Accordion type="multiple" defaultValue={[]}>
+                                        <Accordion type="multiple">
                                             {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
                                                 <AccordionItem value={cat} key={cat} className="border-b-0 border-border/50 bg-background/50 backdrop-blur-sm rounded-lg mb-2 overflow-hidden shadow-sm">
                                                     <AccordionTrigger className="px-3 py-2 text-[10px] font-bold tracking-wider uppercase text-muted-foreground hover:no-underline hover:bg-muted/50 data-[state=open]:bg-muted/50">
@@ -1057,6 +1064,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             onOpenEdit={(id: string) => { const el = stageElements.find((x: any) => x.id === id); setEditText(el?.label || ''); setEditingElementId(id); }}
                                             selectedElementIds={selectedElementIds}
                                             isReadOnly={isReadOnly}
+                                            frontRef={frontElevationRef}
                                         />
                                     ) : (
                                     <div 

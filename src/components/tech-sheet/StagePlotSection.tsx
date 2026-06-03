@@ -202,10 +202,10 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
 
     const isRiser = isRiserElement(element);
     const showLabelBelow = asPositiveNumber(element.y, 50) < 82;
-    const tiltAngle = 55; // Match the stage tilt angle for perfectly vertical standees
     const is3dView = viewMode === '3d';
     const isFrontView = viewMode === 'front';
-    const is3d = is3dView;
+    const is3d = is3dView || isFrontView;
+    const tiltAngle = isFrontView ? 82 : 55; // Stage tilt angle
     const currentZ = zOffset || 0;
     const boxDepth = isRiser ? 20 : 0;
 
@@ -216,85 +216,42 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     let innerStyle: React.CSSProperties = {};
     let isReadOnlyOrFront = isReadOnly || isFrontView;
 
-    if (isFrontView) {
-        const depthRatio = (element.y ?? 50) / 100;
-        const scaleFactor = 0.6 + 0.4 * depthRatio;
-        const wPx = widthPx * scaleFactor;
-        const riserThickness = 0.35 * (scale || 60) * scaleFactor;
-        const hPx = isRiser ? riserThickness : (heightPx * scaleFactor);
-        const screenX = 50 + (element.x - 50) * scaleFactor;
-        const screenYBase = 45 + 35 * depthRatio;
-        const yOffsetPx = zOffset > 0 ? riserThickness : 0;
+    outerStyle = {
+        left: `${element.x}%`,
+        top: `${element.y}%`,
+        width: `${widthPx}px`,
+        height: `${heightPx}px`,
+        transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? `rotateX(-${tiltAngle}deg)` : ''}`,
+        transformOrigin: (!isRiser && is3d) ? 'bottom center' : 'center center',
+        transformStyle: 'preserve-3d',
+        transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease'
+    };
 
-        outerStyle = {
-            left: `${screenX}%`,
-            top: `calc(${screenYBase}% - ${yOffsetPx}px)`,
-            width: `${wPx}px`,
-            height: `${hPx}px`,
-            transform: 'translate(-50%, -100%)',
-            transformOrigin: 'bottom center',
-            zIndex: (isRiser ? 5 : 10) + Math.round(element.y ?? 0),
-            transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
+    if (isRiser) {
+        innerStyle = {
+            backgroundColor: hexToRgba(element.color, 0.15) || 'rgba(30,30,35,0.85)',
+            border: `1px solid ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.15)'}`,
+            borderTop: `1px solid ${hexToRgba(element.color, 0.7) || 'rgba(255,255,255,0.3)'}`,
+            color: element.color || 'currentColor',
+            fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
+            backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
+            boxShadow: is3d
+                ? `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 0 15px ${hexToRgba(element.color, 0.1) || 'rgba(255,255,255,0.05)'}`
+                : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
         };
-
-        if (isRiser) {
-            innerStyle = {
-                backgroundColor: element.color ? hexToRgba(element.color, 0.25) : 'rgba(30,30,35,0.85)',
-                border: `2px solid ${element.color || '#555'}`,
-                borderTopWidth: '5px',
-                borderTopColor: element.color || '#777',
-                color: element.color || 'currentColor',
-                fontSize: `${Math.min(wPx, hPx) * 0.4}px`,
-                backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
-                boxShadow: '0 6px 15px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.1)',
-                borderRadius: '4px'
-            };
-        } else {
-            innerStyle = {
-                backgroundColor: 'transparent',
-                border: 'none',
-                color: element.color ? element.color : 'white',
-                fontSize: `${Math.min(wPx, hPx) * 0.4}px`,
-                filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.45))'
-            };
-        }
     } else {
-        outerStyle = {
-            left: `${element.x}%`,
-            top: `${element.y}%`,
-            width: `${widthPx}px`,
-            height: `${heightPx}px`,
-            transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? `rotateX(-${tiltAngle}deg)` : ''}`,
-            transformOrigin: (!isRiser && is3d) ? 'bottom center' : 'center center',
-            transformStyle: 'preserve-3d',
-            transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease'
+        innerStyle = {
+            backgroundColor: is3d ? 'transparent' : (hexToRgba(element.color, 0.85) || 'rgba(20,20,25,0.85)'),
+            backdropFilter: is3d ? 'none' : 'blur(12px)',
+            border: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.5) || 'rgba(255,255,255,0.15)'}`,
+            borderTop: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.8) || 'rgba(255,255,255,0.4)'}`,
+            color: element.color ? element.color : 'white',
+            fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
+            backgroundImage: is3d ? 'none' : `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.4) 100%)`,
+            boxShadow: is3d ? 'none' : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)',
+            filter: is3d ? (isFrontView ? 'drop-shadow(0 6px 10px rgba(0,0,0,0.6))' : 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))') : 'none'
         };
-
-        if (isRiser) {
-            innerStyle = {
-                backgroundColor: hexToRgba(element.color, 0.15) || 'rgba(30,30,35,0.85)',
-                border: `1px solid ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.15)'}`,
-                borderTop: `1px solid ${hexToRgba(element.color, 0.7) || 'rgba(255,255,255,0.3)'}`,
-                color: element.color || 'currentColor',
-                fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
-                backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
-                boxShadow: is3dView
-                    ? `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 0 15px ${hexToRgba(element.color, 0.1) || 'rgba(255,255,255,0.05)'}`
-                    : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
-            };
-        } else {
-            innerStyle = {
-                backgroundColor: is3d ? 'transparent' : (hexToRgba(element.color, 0.85) || 'rgba(20,20,25,0.85)'),
-                backdropFilter: is3d ? 'none' : 'blur(12px)',
-                border: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.5) || 'rgba(255,255,255,0.15)'}`,
-                borderTop: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.8) || 'rgba(255,255,255,0.4)'}`,
-                color: element.color ? element.color : 'white',
-                fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
-                backgroundImage: is3d ? 'none' : `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.4) 100%)`,
-                boxShadow: is3d ? 'none' : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)',
-                filter: is3d ? 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' : 'none'
-            };
-        }
+    }
     }
 
     return (
@@ -854,13 +811,11 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         className={cn("relative mx-auto transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2 bg-card")}
                                         style={{ 
                                             width: `${stageWidthPx}px`, 
-                                            ...(is3dView ? { 
-                                                transform: 'rotateX(55deg)', 
+                                            ...(is3dView || isFrontView ? { 
+                                                transform: isFrontView ? 'rotateX(82deg)' : 'rotateX(55deg)', 
                                                 transformStyle: 'preserve-3d', 
                                                 transformOrigin: 'bottom center', 
-                                                boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
-                                            } : isFrontView ? {
-                                                boxShadow: '0 20px 50px -10px rgba(0,0,0,0.6)'
+                                                boxShadow: isFrontView ? '0 -2px 10px 0px rgba(0,0,0,0.8), 0 20px 50px -10px rgba(0,0,0,0.95)' : '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
                                             } : {})
                                         }}
                                     >
@@ -879,7 +834,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             backgroundSize: !isFrontView && snapToGrid
                                                 ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
-                                            ...(is3dView ? {
+                                            ...(is3dView || isFrontView ? {
                                                 transformStyle: 'preserve-3d',
                                                 borderRadius: '8px',
                                                 boxShadow: '0 30px 60px -15px rgba(0,0,0,0.8), 0 50px 100px -20px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.15)',
@@ -893,21 +848,6 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                         `repeating-linear-gradient(to bottom, rgba(0, 180, 255, 0.04) 0px, rgba(0, 180, 255, 0.04) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
                                                     ] : [])
                                                 ].join(', '),
-                                            } : isFrontView ? {
-                                                borderRadius: '12px 12px 4px 4px',
-                                                boxShadow: 'inset 0 0 100px rgba(0,0,0,0.9), inset 0 20px 50px rgba(0,150,255,0.05)',
-                                                border: '2px solid rgba(255,255,255,0.1)',
-                                                borderBottom: '24px solid #111',
-                                                background: [
-                                                    'radial-gradient(ellipse at 50% -20%, rgba(0, 180, 255, 0.15) 0%, transparent 70%)',
-                                                    'radial-gradient(ellipse at 20% -10%, rgba(255, 180, 0, 0.12) 0%, transparent 60%)',
-                                                    'radial-gradient(ellipse at 80% -10%, rgba(255, 0, 180, 0.12) 0%, transparent 60%)',
-                                                    'linear-gradient(to bottom, #0a0a0f 0%, #15151e 70%, #1a1a24 100%)',
-                                                    ...(snapToGrid ? [
-                                                        `repeating-linear-gradient(to right, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
-                                                    ] : [])
-                                                ].join(', '),
-                                                position: 'relative',
                                             } : {
                                                 boxShadow: 'inset 0 0 60px rgba(0,0,0,0.15)',
                                                 border: '4px solid hsl(var(--muted-foreground)/0.15)',
@@ -954,7 +894,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         }}
                                         onDragOver={isReadOnly ? undefined : e => e.preventDefault()}
                                     >
-                                        {is3dView && (
+                                        {(is3dView || isFrontView) && (
                                             <>
                                                 <div 
                                                     className="absolute bottom-0 left-0 w-full pointer-events-none"
@@ -979,11 +919,6 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                             </div>
                                         )}
                                         {stageElements.slice().sort((a: any, b: any) => {
-                                            if (isFrontView) {
-                                                if (Math.abs(a.y - b.y) > 2) {
-                                                    return a.y - b.y; // back to front
-                                                }
-                                            }
                                             const aIsRiser = isRiserElement(a) ? 1 : 0;
                                             const bIsRiser = isRiserElement(b) ? 1 : 0;
                                             return bIsRiser - aIsRiser; // risers (-1) come before non-risers

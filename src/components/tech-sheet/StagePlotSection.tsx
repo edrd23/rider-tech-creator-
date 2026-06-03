@@ -205,7 +205,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     const is3dView = viewMode === '3d';
     const isFrontView = viewMode === 'front';
     const is3d = is3dView || isFrontView;
-    const tiltAngle = isFrontView ? 82 : 55; // Stage tilt angle
+    const tiltAngle = isFrontView ? 90 : 55; // Stage tilt angle
     const currentZ = zOffset || 0;
     const boxDepth = isRiser ? 20 : 0;
 
@@ -812,7 +812,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         style={{ 
                                             width: `${stageWidthPx}px`, 
                                             ...(is3dView || isFrontView ? { 
-                                                transform: isFrontView ? 'rotateX(82deg)' : 'rotateX(55deg)', 
+                                                transform: isFrontView ? 'rotateX(90deg)' : 'rotateX(55deg)', 
                                                 transformStyle: 'preserve-3d', 
                                                 transformOrigin: 'bottom center', 
                                                 boxShadow: isFrontView ? '0 -2px 10px 0px rgba(0,0,0,0.8), 0 20px 50px -10px rgba(0,0,0,0.95)' : '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 

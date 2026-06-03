@@ -984,17 +984,18 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         );
                                         })}
                                     </div>
-                                    <div className="bg-card/80 text-muted-foreground font-semibold text-center py-2.5 text-[10px] uppercase tracking-[0.3em] border-t border-border/50 backdrop-blur-md shadow-[inset_0_4px_10px_rgba(0,0,0,0.05)] relative overflow-hidden">
-                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>
-                                        <span className="relative z-10 flex items-center justify-center gap-3">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
-                                            {isFrontView ? 'Vista Frontale — FOH' : is3dView ? 'Vista 3D Angolata' : 'Front of House'}
-                                            <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
-                                        </span>
-                                    </div>
+                                    {/* FOH label — outside the 3D rotated container so it stays flat and readable */}
                                 </div>
                             </div>
-                        </div>
+                            <div className="bg-card/80 text-muted-foreground font-semibold text-center py-2.5 text-[10px] uppercase tracking-[0.3em] border-t border-border/50 backdrop-blur-md shadow-[inset_0_4px_10px_rgba(0,0,0,0.05)] relative overflow-hidden">
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>
+                                <span className="relative z-10 flex items-center justify-center gap-3">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
+                                    {isFrontView ? 'Vista Frontale — FOH' : is3dView ? 'Vista 3D Angolata' : 'Front of House'}
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
+                                </span>
+                            </div>
+                            </div>
                     </CardContent>
                 </CollapsibleContent>
             </Card>

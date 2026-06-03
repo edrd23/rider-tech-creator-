@@ -348,6 +348,233 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     );
 });
 
+// ── TRUE FRONT-OF-HOUSE ELEVATION VIEW ────────────────────────────────────────
+const FrontElevationView = ({ stageElements, stageSettings, stageWidthPx, stageDepthPx, stageScale, stageWidthMeters, musicianGroups, iemMixes, isRiserElement, getStageElementSymbol, onMouseDown, onUpdate, onDelete, onOpenEdit, selectedElementIds, isReadOnly }: any) => {
+    const isSvg = (s: string) => s && s.trim().startsWith('<svg');
+    const stageH = Math.max(stageDepthPx * 0.55, 220); // display height
+    const stageW = stageWidthPx;
+
+    // Sort: risers first (render behind), then by y descending (back-to-front)
+    const sorted = [...(stageElements || [])].sort((a: any, b: any) => {
+        const aR = isRiserElement(a) ? 0 : 1;
+        const bR = isRiserElement(b) ? 0 : 1;
+        if (aR !== bR) return aR - bR;
+        return b.y - a.y; // further back (high y) drawn first
+    });
+
+    // Spotlight positions (in % of stage width)
+    const spots = [10, 25, 50, 75, 90];
+
+    return (
+        <div className="relative mx-auto overflow-hidden rounded-xl" style={{ width: stageW, height: stageH, boxShadow: '0 0 0 2px rgba(255,255,255,0.08), 0 30px 80px rgba(0,0,0,0.9)' }}>
+            {/* ── BACKDROP / CYCORAMA ── */}
+            <div className="absolute inset-0" style={{
+                background: 'linear-gradient(to bottom, #08080f 0%, #0d0d18 40%, #12121e 70%, #1a1a28 100%)'
+            }} />
+            {/* Curtain folds at top */}
+            <div className="absolute top-0 left-0 w-full" style={{ height: '18%', background: 'linear-gradient(to bottom, #1a0a0a 0%, #2d0f0f 40%, transparent 100%)', zIndex: 1 }} />
+            {/* Curtain texture lines */}
+            {Array.from({ length: 14 }).map((_, i) => (
+                <div key={i} className="absolute top-0 pointer-events-none" style={{
+                    left: `${(i / 14) * 100}%`, width: '1px', height: '18%',
+                    background: 'linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)',
+                    zIndex: 2
+                }} />
+            ))}
+            {/* Stage floor line */}
+            <div className="absolute left-0 w-full" style={{
+                bottom: '12%', height: '3px',
+                background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.12) 80%, transparent)',
+                zIndex: 3
+            }} />
+            {/* Floor reflection gradient */}
+            <div className="absolute left-0 w-full" style={{
+                bottom: 0, height: '12%',
+                background: 'linear-gradient(to bottom, rgba(20,18,40,0.9), rgba(8,8,18,1))',
+                borderTop: '1px solid rgba(255,255,255,0.06)',
+                zIndex: 3
+            }} />
+            {/* Depth lines on floor */}
+            {Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="absolute pointer-events-none" style={{
+                    bottom: `${12 + i * 1.2}%`, left: '5%', right: '5%', height: '1px',
+                    background: `rgba(0,180,255,${0.015 + i * 0.008})`,
+                    zIndex: 4
+                }} />
+            ))}
+            {/* ── SPOTLIGHTS ── */}
+            {spots.map((xPct, i) => (
+                <svg key={i} className="absolute top-0 pointer-events-none" style={{
+                    left: `${xPct}%`, transform: 'translateX(-50%)',
+                    width: '12%', height: '55%', zIndex: 5, opacity: 0.18 + (i === 2 ? 0.1 : 0)
+                }} viewBox="0 0 60 120" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id={`sg${i}`} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#fff" stopOpacity="0.7" />
+                            <stop offset="100%" stopColor="#9bb5ff" stopOpacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="30,0 0,120 60,120" fill={`url(#sg${i})`} />
+                </svg>
+            ))}
+            {/* Spot lamp fixtures */}
+            {spots.map((xPct, i) => (
+                <div key={i} className="absolute pointer-events-none" style={{
+                    top: 4, left: `${xPct}%`, transform: 'translateX(-50%)',
+                    width: 10, height: 10, borderRadius: '50%',
+                    background: 'radial-gradient(circle, #fff 0%, #bbd 60%, transparent 100%)',
+                    boxShadow: '0 0 8px 2px rgba(180,200,255,0.5)',
+                    zIndex: 6
+                }} />
+            ))}
+            {/* ── SR / CS / SL LABELS ── */}
+            {[{ label: 'SR', pct: 8 }, { label: 'CS', pct: 50 }, { label: 'SL', pct: 92 }].map(({ label, pct }) => (
+                <div key={label} className="absolute pointer-events-none" style={{
+                    bottom: '13%', left: `${pct}%`, transform: 'translateX(-50%)',
+                    fontSize: 9, fontWeight: 700, letterSpacing: '0.2em',
+                    color: 'rgba(255,255,255,0.25)', zIndex: 7, fontFamily: 'monospace'
+                }}>{label}</div>
+            ))}
+            {/* ── STAGE ELEMENTS ── */}
+            {sorted.map((el: any) => {
+                const isRiser = isRiserElement(el);
+                const elWidthM = el.width || 0.6;
+                const elDepthM = el.height || 0.5;
+                const depthRatio = Math.max(0, Math.min(1, (el.y || 50) / 100));
+                // Perspective scale: back (y=0) is smaller, front (y=100) is bigger
+                const perspScale = 0.52 + 0.48 * depthRatio;
+                const elWPx = (elWidthM / (stageSettings?.width || 10)) * stageW * perspScale;
+
+                // Riser: show as a flat platform strip with height proportional to its depth
+                const riserHeightPx = isRiser ? Math.max(12, (elDepthM / (stageSettings?.depth || 8)) * stageH * 0.3 * perspScale) : 0;
+                // Non-riser: show as icon+label, height based on scale
+                const elHPx = isRiser ? riserHeightPx : Math.max(32, Math.min(80, 52 * perspScale));
+
+                // X position: directly from element.x (0-100%)  
+                const screenX = (el.x / 100) * stageW;
+                // Y position: floor line minus perspective offset — closer elements sit lower
+                const floorY = stageH * 0.88; // floor line position
+                const screenY = floorY - elHPx + (isRiser ? 0 : 0); // sit on floor
+
+                const zIdx = isRiser ? 8 : 10 + Math.round(depthRatio * 20);
+                const symbol = getStageElementSymbol(el);
+                const musician = musicianGroups?.find?.((m: any) => m.id === el?.musicianId);
+                const mix = musician?.iemMixId ? iemMixes?.find?.((m: any) => m.id === musician.iemMixId) : null;
+                const mixLabel = mix ? (mix.type === 'stereo' ? `Mix ${mix.id}-${mix.id+1}` : `Mix ${mix.id}`) : null;
+                const finalMixName = mix?.name || mixLabel || null;
+                const isSelected = selectedElementIds?.has(el.id);
+
+                return (
+                    <div
+                        key={el.id}
+                        className="absolute select-none group"
+                        style={{
+                            left: screenX,
+                            top: screenY,
+                            width: elWPx,
+                            height: elHPx,
+                            transform: 'translateX(-50%)',
+                            zIndex: zIdx,
+                            transition: 'all 0.35s cubic-bezier(0.16,1,0.3,1)',
+                            cursor: isReadOnly ? 'default' : 'move'
+                        }}
+                        onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, el.id)}
+                    >
+                        {isRiser ? (
+                            /* Riser: draw as a platform with front face */
+                            <>
+                                {/* Top surface */}
+                                <div className="absolute inset-0" style={{
+                                    background: el.color
+                                        ? `linear-gradient(to bottom, ${el.color}55 0%, ${el.color}22 100%)`
+                                        : 'linear-gradient(to bottom, rgba(60,60,80,0.8), rgba(30,30,45,0.6))',
+                                    border: `1px solid ${el.color || 'rgba(255,255,255,0.15)'}`,
+                                    borderBottom: '3px solid rgba(0,0,0,0.5)',
+                                    borderRadius: '3px 3px 1px 1px',
+                                    boxShadow: '0 4px 15px rgba(0,0,0,0.5)'
+                                }} />
+                                {/* Front edge */}
+                                <div className="absolute left-0 w-full" style={{
+                                    top: '100%', height: Math.max(6, 10 * perspScale),
+                                    background: el.color
+                                        ? `linear-gradient(to bottom, ${el.color}44, rgba(0,0,0,0.6))`
+                                        : 'linear-gradient(to bottom, rgba(40,40,55,0.9), rgba(0,0,0,0.7))',
+                                    borderRadius: '0 0 3px 3px'
+                                }} />
+                                {/* Shadow */}
+                                <div className="absolute left-1/2 pointer-events-none" style={{
+                                    top: `calc(100% + ${Math.max(6, 10 * perspScale)}px)`,
+                                    transform: 'translateX(-50%)',
+                                    width: '90%', height: 6,
+                                    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.7), transparent)',
+                                    filter: 'blur(4px)'
+                                }} />
+                            </>
+                        ) : (
+                            /* Instrument/musician: icon + glow */
+                            <>
+                                {/* Floor shadow */}
+                                <div className="absolute left-1/2 pointer-events-none" style={{
+                                    top: '92%', transform: 'translateX(-50%)',
+                                    width: '80%', height: 8,
+                                    background: 'radial-gradient(ellipse at center, rgba(0,0,0,0.8), transparent)',
+                                    filter: 'blur(5px)'
+                                }} />
+                                {/* Icon */}
+                                <div className="w-full h-full flex items-end justify-center" style={{
+                                    color: el.color || 'white',
+                                    filter: isSelected
+                                        ? `drop-shadow(0 0 8px ${el.color || '#60a5fa'}) drop-shadow(0 4px 8px rgba(0,0,0,0.8))`
+                                        : 'drop-shadow(0 4px 10px rgba(0,0,0,0.7))'
+                                }}>
+                                    {isSvg(symbol)
+                                        ? <div className="w-full" style={{ height: '85%' }} dangerouslySetInnerHTML={{ __html: symbol || '' }} />
+                                        : <span style={{ fontSize: elHPx * 0.55, lineHeight: 1 }}>{symbol}</span>
+                                    }
+                                </div>
+                                {/* Spot glow under icon */}
+                                <div className="absolute left-1/2 pointer-events-none" style={{
+                                    bottom: 0, transform: 'translateX(-50%)',
+                                    width: '120%', height: '60%',
+                                    background: `radial-gradient(ellipse at 50% 100%, ${el.color ? el.color + '18' : 'rgba(100,140,255,0.08)'} 0%, transparent 70%)`,
+                                }} />
+                                {/* Label */}
+                                <div className="absolute left-1/2 pointer-events-none whitespace-nowrap" style={{
+                                    top: '100%', transform: 'translateX(-50%)',
+                                    marginTop: 5, zIndex: 20
+                                }}>
+                                    <div className="flex flex-col items-center gap-0.5">
+                                        <span style={{
+                                            fontSize: Math.max(8, 9 * perspScale),
+                                            fontWeight: 700, color: 'rgba(255,255,255,0.85)',
+                                            background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)',
+                                            padding: '1px 5px', borderRadius: 4,
+                                            letterSpacing: '0.05em'
+                                        }}>{el.label}</span>
+                                        {finalMixName && (
+                                            <span style={{
+                                                fontSize: 7, fontWeight: 800,
+                                                color: el.color || '#60a5fa',
+                                                letterSpacing: '0.15em', textTransform: 'uppercase'
+                                            }}>{finalMixName}</span>
+                                        )}
+                                    </div>
+                                </div>
+                                {/* Hover controls */}
+                                {!isReadOnly && (
+                                    <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden z-30" onMouseDown={e => e.stopPropagation()}>
+                                        <button className="h-6 w-6 bg-background border rounded shadow-sm text-[10px] hover:scale-110 flex items-center justify-center" onClick={() => onOpenEdit(el.id)}>✎</button>
+                                        <button className="h-6 w-6 bg-destructive text-white border-none rounded shadow-sm text-[10px] hover:scale-110 flex items-center justify-center" onClick={() => onDelete(el.id)}>✕</button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
 export default function StagePlotSection({ stageElements, setStageElements, stageSettings, setStageSettings, inputs, onUpdateElement, selectedElementIds, setSelectedElementIds, musicianGroups, iemMixes, isSidebarCollapsed, isReadOnly, onAddInput }: any) {
     const designerAreaRef = React.useRef<HTMLDivElement>(null);
     const layoutContainerRef = React.useRef<HTMLDivElement>(null);
@@ -809,27 +1036,46 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                             </div>
                             )}
                             <div 
-                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : isFrontView ? { perspective: '800px', paddingTop: '180px', paddingBottom: '60px', paddingLeft: '40px', paddingRight: '40px' } : {}} 
-                                className={cn("transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-x-auto pb-3")}
+                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : {}}
+                                className={cn("transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
                             >
+                                    {isFrontView ? (
+                                        <FrontElevationView
+                                            stageElements={stageElements}
+                                            stageSettings={stageSettings}
+                                            stageWidthPx={stageWidthPx}
+                                            stageDepthPx={stageDepthPx}
+                                            stageScale={stageScale}
+                                            stageWidthMeters={stageWidthMeters}
+                                            musicianGroups={musicianGroups}
+                                            iemMixes={iemMixes}
+                                            isRiserElement={isRiserElement}
+                                            getStageElementSymbol={getStageElementSymbol}
+                                            onMouseDown={handleMouseDown}
+                                            onUpdate={onUpdateElement}
+                                            onDelete={(id: string) => handleSetStageElements((p: any) => p.filter((x: any) => x.id !== id))}
+                                            onOpenEdit={(id: string) => { const el = stageElements.find((x: any) => x.id === id); setEditText(el?.label || ''); setEditingElementId(id); }}
+                                            selectedElementIds={selectedElementIds}
+                                            isReadOnly={isReadOnly}
+                                        />
+                                    ) : (
                                     <div 
                                         id="stage-plot-render-area" 
-                                        className={cn("relative mx-auto transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2 bg-card")}
+                                        className={cn("relative mx-auto transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2 bg-card")}
                                         style={{ 
                                             width: `${stageWidthPx}px`, 
-                                            ...(is3dView || isFrontView ? { 
-                                                transform: isFrontView ? 'rotateX(90deg) scale(0.85)' : 'rotateX(55deg)', 
+                                            ...(is3dView ? { 
+                                                transform: 'rotateX(55deg)', 
                                                 transformStyle: 'preserve-3d', 
-                                                transformOrigin: isFrontView ? 'center center' : 'bottom center', 
-                                                boxShadow: isFrontView ? '0 -2px 10px 0px rgba(0,0,0,0.8), 0 20px 50px -10px rgba(0,0,0,0.95)' : '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
+                                                transformOrigin: 'bottom center', 
+                                                boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
                                             } : {})
-                                        }}
-                                    >
+                                        }}>
                                     <div 
                                         ref={designerAreaRef} 
                                         className={cn(
                                             "relative shrink-0 transition-colors", 
-                                            is3dView || isFrontView ? "overflow-visible" : "overflow-hidden",
+                                            is3dView ? "overflow-visible" : "overflow-hidden",
                                             isStageLocked ? "cursor-default" : "cursor-crosshair",
                                             !isFrontView && snapToGrid
                                                 ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
@@ -837,10 +1083,10 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         )} 
                                         style={{
                                             height: `${stageDepthPx}px`,
-                                            backgroundSize: !isFrontView && snapToGrid
+                                            backgroundSize: snapToGrid
                                                 ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
-                                            ...(is3dView || isFrontView ? {
+                                            ...(is3dView ? {
                                                 transformStyle: 'preserve-3d',
                                                 borderRadius: '8px',
                                                 boxShadow: '0 30px 60px -15px rgba(0,0,0,0.8), 0 50px 100px -20px rgba(0,0,0,0.9), inset 0 1px 1px rgba(255,255,255,0.15)',
@@ -984,9 +1230,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         );
                                         })}
                                     </div>
-                                    {/* FOH label — outside the 3D rotated container so it stays flat and readable */}
-                                </div>
-                            </div>
+                                    </div>
+                                    )}
                             <div className="bg-card/80 text-muted-foreground font-semibold text-center py-2.5 text-[10px] uppercase tracking-[0.3em] border-t border-border/50 backdrop-blur-md shadow-[inset_0_4px_10px_rgba(0,0,0,0.05)] relative overflow-hidden">
                                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>
                                 <span className="relative z-10 flex items-center justify-center gap-3">
@@ -995,7 +1240,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
                                 </span>
                             </div>
-                            </div>
+                            </div>{/* end perspective wrapper */}
+                        </div>{/* end grid layoutContainerRef */}
                     </CardContent>
                 </CollapsibleContent>
             </Card>

@@ -802,7 +802,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                             </div>
                             )}
                             <div 
-                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : isFrontView ? { perspective: '1000px', padding: '20px' } : {}} 
+                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : isFrontView ? { perspective: '800px', paddingTop: '180px', paddingBottom: '60px', paddingLeft: '40px', paddingRight: '40px' } : {}} 
                                 className={cn("transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-x-auto pb-3")}
                             >
                                     <div 
@@ -811,9 +811,9 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         style={{ 
                                             width: `${stageWidthPx}px`, 
                                             ...(is3dView || isFrontView ? { 
-                                                transform: isFrontView ? 'rotateX(90deg)' : 'rotateX(55deg)', 
+                                                transform: isFrontView ? 'rotateX(90deg) scale(0.85)' : 'rotateX(55deg)', 
                                                 transformStyle: 'preserve-3d', 
-                                                transformOrigin: 'bottom center', 
+                                                transformOrigin: isFrontView ? 'center center' : 'bottom center', 
                                                 boxShadow: isFrontView ? '0 -2px 10px 0px rgba(0,0,0,0.8), 0 20px 50px -10px rgba(0,0,0,0.95)' : '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
                                             } : {})
                                         }}

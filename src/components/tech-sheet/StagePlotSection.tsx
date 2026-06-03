@@ -902,18 +902,24 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     >
                                         {(is3dView || isFrontView) && (
                                             <>
+                                                {/* Front floor edge */}
                                                 <div 
                                                     className="absolute bottom-0 left-0 w-full pointer-events-none"
                                                     style={{ height: '40px', transformOrigin: 'top center', transform: 'rotateX(-90deg)', background: 'linear-gradient(to bottom, #1e2025, #0a0b0d)', border: '1px solid rgba(255,255,255,0.08)', borderTop: 'none', boxShadow: 'inset 0 20px 20px -10px rgba(0,0,0,0.5)' }}
                                                 />
-                                                <div 
-                                                    className="absolute top-0 right-0 h-full pointer-events-none"
-                                                    style={{ width: '40px', transformOrigin: 'right center', transform: 'rotateY(90deg)', background: 'linear-gradient(to right, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderLeft: 'none' }}
-                                                />
-                                                <div 
-                                                    className="absolute top-0 left-0 h-full pointer-events-none"
-                                                    style={{ width: '40px', transformOrigin: 'left center', transform: 'rotateY(-90deg)', background: 'linear-gradient(to left, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderRight: 'none' }}
-                                                />
+                                                {/* Side panels: only in angled 3D view */}
+                                                {is3dView && (
+                                                    <>
+                                                        <div 
+                                                            className="absolute top-0 right-0 h-full pointer-events-none"
+                                                            style={{ width: '40px', transformOrigin: 'right center', transform: 'rotateY(90deg)', background: 'linear-gradient(to right, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderLeft: 'none' }}
+                                                        />
+                                                        <div 
+                                                            className="absolute top-0 left-0 h-full pointer-events-none"
+                                                            style={{ width: '40px', transformOrigin: 'left center', transform: 'rotateY(-90deg)', background: 'linear-gradient(to left, #17181c, #050608)', border: '1px solid rgba(255,255,255,0.05)', borderRight: 'none' }}
+                                                        />
+                                                    </>
+                                                )}
                                             </>
                                         )}
                                         {isFrontView && (
@@ -982,7 +988,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent"></div>
                                         <span className="relative z-10 flex items-center justify-center gap-3">
                                             <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
-                                            Front of House
+                                            {isFrontView ? 'Vista Frontale — FOH' : is3dView ? 'Vista 3D Angolata' : 'Front of House'}
                                             <span className="w-1.5 h-1.5 rounded-full bg-primary/50"></span>
                                         </span>
                                     </div>

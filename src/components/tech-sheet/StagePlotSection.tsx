@@ -214,7 +214,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
 
     let outerStyle: React.CSSProperties = {};
     let innerStyle: React.CSSProperties = {};
-    let isReadOnlyOrFront = isReadOnly || isFrontView;
+    let isReadOnlyOrFront = isReadOnly;
 
     outerStyle = {
         left: `${element.x}%`,
@@ -751,7 +751,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                 <div className="bg-muted/50 rounded-xl p-2 border space-y-2 overflow-hidden flex flex-col h-full max-h-[600px]">
                                     <h3 className="font-bold text-center text-[8px] uppercase tracking-widest text-muted-foreground mb-1">Libreria Elementi</h3>
                                     <div className="space-y-3 overflow-y-auto pr-1">
-                                        <Accordion type="multiple" defaultValue={Array.from(new Set(legendItems.map(i => i.category)))}>
+                                        <Accordion type="multiple" defaultValue={[]}>
                                             {Array.from(new Set(legendItems.map(i => i.category))).map(cat => (
                                                 <AccordionItem value={cat} key={cat} className="border-b-0 border-border/50 bg-background/50 backdrop-blur-sm rounded-lg mb-2 overflow-hidden shadow-sm">
                                                     <AccordionTrigger className="px-3 py-2 text-[10px] font-bold tracking-wider uppercase text-muted-foreground hover:no-underline hover:bg-muted/50 data-[state=open]:bg-muted/50">
@@ -823,7 +823,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         className={cn(
                                             "relative shrink-0 transition-colors", 
                                             is3dView || isFrontView ? "overflow-visible" : "overflow-hidden",
-                                            isStageLocked || isFrontView ? "cursor-default" : "cursor-crosshair",
+                                            isStageLocked ? "cursor-default" : "cursor-crosshair",
                                             !isFrontView && snapToGrid
                                                 ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
                                                 : "bg-background"

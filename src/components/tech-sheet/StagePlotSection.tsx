@@ -424,6 +424,13 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
         return () => document.removeEventListener('fullscreenchange', handleFsChange);
     }, []);
 
+    // Auto-fit stage to screen on first open
+    React.useEffect(() => {
+        const timer = setTimeout(() => handleAutoZoom(), 150);
+        return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const legendItems = React.useMemo(() => {
         const items: LegendItem[] = [];
         const addedLabels = new Set<string>();

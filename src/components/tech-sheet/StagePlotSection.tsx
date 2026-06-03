@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Search, ChevronDown, MoveHorizontal, MoveVertical, View, Edit, Edit2, Maximize, Maximize2, Move, Minimize2, Trash2, ShieldAlert, Lock, Unlock, Grid, Undo2, Redo2, Palette } from 'lucide-react';
+import { Search, ChevronDown, MoveHorizontal, MoveVertical, View, Edit, Edit2, Maximize, Maximize2, Move, Minimize2, Trash2, ShieldAlert, Lock, Unlock, Grid, Undo2, Redo2, Palette, Info } from 'lucide-react';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { 
     AlertDialog, 
@@ -187,7 +187,7 @@ const ColorPalettePopover = ({ onColorChange, children }: any) => {
     );
 };
 
-const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, is3dView, isReadOnly }: any) => {
+const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected, onMouseDown, onDelete, onUpdate, onOpenEdit, musicianGroups, iemMixes, viewMode, isReadOnly }: any) => {
     if (!element) return null;
 
     const isSvg = (s: string) => s && s.trim().startsWith('<svg');
@@ -203,29 +203,106 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
     const isRiser = isRiserElement(element);
     const showLabelBelow = asPositiveNumber(element.y, 50) < 82;
     const tiltAngle = 55; // Match the stage tilt angle for perfectly vertical standees
+    const is3dView = viewMode === '3d';
+    const isFrontView = viewMode === 'front';
     const is3d = is3dView;
     const currentZ = zOffset || 0;
     const boxDepth = isRiser ? 20 : 0;
-    const billboardZ = is3d && !isRiser ? heightPx / 2 : 0;
 
     // In 2D, elements on a riser should have a higher z-index than the riser itself.
     const zIndexClass = isRiser ? "z-0" : (currentZ > 0 ? "z-20" : "z-10");
 
+    let outerStyle: React.CSSProperties = {};
+    let innerStyle: React.CSSProperties = {};
+    let isReadOnlyOrFront = isReadOnly || isFrontView;
+
+    if (isFrontView) {
+        const depthRatio = (element.y ?? 50) / 100;
+        const scaleFactor = 0.6 + 0.4 * depthRatio;
+        const wPx = widthPx * scaleFactor;
+        const riserThickness = 0.35 * (scale || 60) * scaleFactor;
+        const hPx = isRiser ? riserThickness : (heightPx * scaleFactor);
+        const screenX = 50 + (element.x - 50) * scaleFactor;
+        const screenYBase = 45 + 35 * depthRatio;
+        const yOffsetPx = zOffset > 0 ? riserThickness : 0;
+
+        outerStyle = {
+            left: `${screenX}%`,
+            top: `calc(${screenYBase}% - ${yOffsetPx}px)`,
+            width: `${wPx}px`,
+            height: `${hPx}px`,
+            transform: 'translate(-50%, -100%)',
+            transformOrigin: 'bottom center',
+            zIndex: (isRiser ? 5 : 10) + Math.round(element.y ?? 0),
+            transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
+        };
+
+        if (isRiser) {
+            innerStyle = {
+                backgroundColor: element.color ? hexToRgba(element.color, 0.25) : 'rgba(30,30,35,0.85)',
+                border: `2px solid ${element.color || '#555'}`,
+                borderTopWidth: '5px',
+                borderTopColor: element.color || '#777',
+                color: element.color || 'currentColor',
+                fontSize: `${Math.min(wPx, hPx) * 0.4}px`,
+                backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
+                boxShadow: '0 6px 15px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.1)',
+                borderRadius: '4px'
+            };
+        } else {
+            innerStyle = {
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: element.color ? element.color : 'white',
+                fontSize: `${Math.min(wPx, hPx) * 0.4}px`,
+                filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.45))'
+            };
+        }
+    } else {
+        outerStyle = {
+            left: `${element.x}%`,
+            top: `${element.y}%`,
+            width: `${widthPx}px`,
+            height: `${heightPx}px`,
+            transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? `rotateX(-${tiltAngle}deg)` : ''}`,
+            transformOrigin: (!isRiser && is3d) ? 'bottom center' : 'center center',
+            transformStyle: 'preserve-3d',
+            transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease'
+        };
+
+        if (isRiser) {
+            innerStyle = {
+                backgroundColor: hexToRgba(element.color, 0.15) || 'rgba(30,30,35,0.85)',
+                border: `1px solid ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.15)'}`,
+                borderTop: `1px solid ${hexToRgba(element.color, 0.7) || 'rgba(255,255,255,0.3)'}`,
+                color: element.color || 'currentColor',
+                fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
+                backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
+                boxShadow: is3dView
+                    ? `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 0 15px ${hexToRgba(element.color, 0.1) || 'rgba(255,255,255,0.05)'}`
+                    : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
+            };
+        } else {
+            innerStyle = {
+                backgroundColor: is3d ? 'transparent' : (hexToRgba(element.color, 0.85) || 'rgba(20,20,25,0.85)'),
+                backdropFilter: is3d ? 'none' : 'blur(12px)',
+                border: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.5) || 'rgba(255,255,255,0.15)'}`,
+                borderTop: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.8) || 'rgba(255,255,255,0.4)'}`,
+                color: element.color ? element.color : 'white',
+                fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
+                backgroundImage: is3d ? 'none' : `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.4) 100%)`,
+                boxShadow: is3d ? 'none' : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)',
+                filter: is3d ? 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' : 'none'
+            };
+        }
+    }
+
     return (
         <div 
             id={`el-${element.id}`} 
-            className={cn("absolute select-none group", isReadOnly ? "cursor-default" : "cursor-move", zIndexClass, isSelected && "z-30")} 
-            style={{ 
-                left: `${element.x}%`, 
-                top: `${element.y}%`, 
-                width: `${widthPx}px`, 
-                height: `${heightPx}px`, 
-                transform: `translate(-50%, -50%) translateZ(${currentZ + (is3d ? boxDepth : 0)}px) ${!isRiser && is3d ? `rotateX(-${tiltAngle}deg)` : ''}`,
-                transformOrigin: (!isRiser && is3d) ? 'bottom center' : 'center center',
-                transformStyle: 'preserve-3d',
-                transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease'
-            }} 
-            onMouseDown={isReadOnly ? undefined : e => onMouseDown(e, element.id)}
+            className={cn("absolute select-none group", isReadOnlyOrFront ? "cursor-default" : "cursor-move", zIndexClass, isSelected && "z-30")} 
+            style={outerStyle} 
+            onMouseDown={isReadOnlyOrFront ? undefined : e => onMouseDown(e, element.id)}
         >
             {is3d && !isRiser && (
                 <div 
@@ -249,29 +326,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                         ? "rounded-md backdrop-blur-xl"
                         : "rounded-xl group-hover:-translate-y-1.5"
                 )} 
-                style={{
-                    ...(isRiser ? {
-                        backgroundColor: hexToRgba(element.color, 0.15) || 'rgba(30,30,35,0.85)',
-                        border: `1px solid ${hexToRgba(element.color, 0.4) || 'rgba(255,255,255,0.15)'}`,
-                        borderTop: `1px solid ${hexToRgba(element.color, 0.7) || 'rgba(255,255,255,0.3)'}`,
-                        color: element.color || 'currentColor',
-                        fontSize: `${Math.min(widthPx, heightPx) * 0.15}px`,
-                        backgroundImage: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(0,0,0,0.4) 100%)`,
-                        boxShadow: is3dView
-                            ? `inset 0 1px 2px rgba(255,255,255,0.2), inset 0 0 15px ${hexToRgba(element.color, 0.1) || 'rgba(255,255,255,0.05)'}`
-                            : 'inset 0 2px 10px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.2)'
-                    } : { 
-                        backgroundColor: is3d ? 'transparent' : (hexToRgba(element.color, 0.85) || 'rgba(20,20,25,0.85)'), 
-                        backdropFilter: is3d ? 'none' : 'blur(12px)',
-                        border: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.5) || 'rgba(255,255,255,0.15)'}`,
-                        borderTop: is3d ? 'none' : `1px solid ${hexToRgba(element.color, 0.8) || 'rgba(255,255,255,0.4)'}`,
-                        color: element.color ? element.color : 'white', 
-                        fontSize: `${Math.min(widthPx, heightPx) * 0.4}px`,
-                        backgroundImage: is3d ? 'none' : `linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(0,0,0,0.4) 100%)`,
-                        boxShadow: is3d ? 'none' : 'inset 0 1px 1px rgba(255,255,255,0.1), 0 8px 30px rgba(0,0,0,0.15)',
-                        filter: is3d ? 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' : 'none'
-                    })
-                }}
+                style={innerStyle}
               >
                   {isRiser ? null : isSvg(displaySymbol) ? (
                       <div className="w-full h-full p-1" dangerouslySetInnerHTML={{ __html: displaySymbol || '' }} />
@@ -295,7 +350,7 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                     />
                 </>
             )}
-            {!isReadOnly && (
+            {!isReadOnlyOrFront && (
                 <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 print:hidden" onMouseDown={e => e.stopPropagation()}>
                     <Button variant="outline" size="icon" className="h-6 w-6 bg-background shadow-sm hover:scale-110" onClick={() => onOpenEdit(element.id)}>
                         <Edit className="h-3 w-3" />
@@ -317,7 +372,9 @@ const DraggableStageElement = React.memo(({ element, scale, zOffset, isSelected,
                     transform: `translate(-50%, 0) ${is3d ? (isRiser ? 'translateZ(25px)' : 'translateZ(2px)') : ''}`, 
                     transformOrigin: 'center center',
                     zIndex: 30,
-                    ...(is3d && !isRiser ? { top: '-20px' } : (showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` }))
+                    ...(isFrontView 
+                        ? { bottom: 'calc(100% + 8px)' } 
+                        : (is3d && !isRiser ? { top: '-20px' } : (showLabelBelow ? { top: `calc(100% + 12px)` } : { bottom: `calc(100% + 12px)` })))
                 }}
             >
                     <div className="flex flex-col items-center bg-background/95 backdrop-blur-xl px-3 py-1.5 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.2)] border border-white/10 ring-1 ring-black/5">
@@ -339,7 +396,9 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
     const designerAreaRef = React.useRef<HTMLDivElement>(null);
     const layoutContainerRef = React.useRef<HTMLDivElement>(null);
     const sectionRef = React.useRef<HTMLDivElement>(null);
-    const [is3dView, setIs3dView] = React.useState(false);
+    const [viewMode, setViewMode] = React.useState<'2d' | '3d' | 'front'>('2d');
+    const is3dView = viewMode === '3d';
+    const isFrontView = viewMode === 'front';
     const [isStageLocked, setIsStageLockedLocal] = React.useState(false);
     const [isFullscreen, setIsFullscreen] = React.useState(false);
     const [snapToGrid, setSnapToGrid] = React.useState(true);
@@ -675,20 +734,56 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                     <TooltipContent>Redo</TooltipContent>
                                 </Tooltip>
                                 )}
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button 
-                                            variant={is3dView ? "default" : "outline"} 
-
-                                            size="icon" 
-                                            onClick={() => setIs3dView(!is3dView)} 
-                                            className={cn("h-9 w-9 rounded-lg transition-all shadow-sm", is3dView && "bg-primary text-white")}
-                                        >
-                                            <View className="h-4 w-4"/>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>Vista 3D</TooltipContent>
-                                </Tooltip>
+                                <div className="flex items-center bg-muted p-0.5 rounded-lg border border-border/50 shadow-sm gap-0.5 ml-2">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button 
+                                                variant={viewMode === '2d' ? "default" : "ghost"} 
+                                                size="sm" 
+                                                onClick={() => setViewMode('2d')} 
+                                                className={cn(
+                                                    "h-8 px-3 text-xs font-bold rounded-md transition-all", 
+                                                    viewMode === '2d' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                                                )}
+                                            >
+                                                2D
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Pianta 2D dall'alto</TooltipContent>
+                                    </Tooltip>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button 
+                                                variant={viewMode === '3d' ? "default" : "ghost"} 
+                                                size="sm" 
+                                                onClick={() => setViewMode('3d')} 
+                                                className={cn(
+                                                    "h-8 px-3 text-xs font-bold rounded-md transition-all", 
+                                                    viewMode === '3d' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                                                )}
+                                            >
+                                                3D Angolato
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Vista 3D inclinata</TooltipContent>
+                                    </Tooltip>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button 
+                                                variant={viewMode === 'front' ? "default" : "ghost"} 
+                                                size="sm" 
+                                                onClick={() => setViewMode('front')} 
+                                                className={cn(
+                                                    "h-8 px-3 text-xs font-bold rounded-md transition-all", 
+                                                    viewMode === 'front' ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                                                )}
+                                            >
+                                                Frontale
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Visualizzazione frontale dello stage</TooltipContent>
+                                    </Tooltip>
+                                </div>
                                 </div>
                               </TooltipProvider>
                             </div>
@@ -751,12 +846,12 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                             </div>
                             )}
                             <div 
-                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : {}} 
-                                className={cn("transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-x-auto pb-3")}
+                                style={is3dView ? { perspective: '1200px', paddingTop: '120px', paddingBottom: '30px' } : isFrontView ? { perspective: '1000px', padding: '20px' } : {}} 
+                                className={cn("transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-x-auto pb-3")}
                             >
                                     <div 
                                         id="stage-plot-render-area" 
-                                        className={cn("relative bg-card mx-auto transition-all duration-700 ease-out", is3dView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2")}
+                                        className={cn("relative mx-auto transition-all duration-700 ease-out", is3dView || isFrontView ? "overflow-visible" : "overflow-hidden rounded-xl shadow-2xl border-2 bg-card")}
                                         style={{ 
                                             width: `${stageWidthPx}px`, 
                                             ...(is3dView ? { 
@@ -764,6 +859,8 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 transformStyle: 'preserve-3d', 
                                                 transformOrigin: 'bottom center', 
                                                 boxShadow: '0 -4px 30px 0px rgba(0,0,0,0.5), 0 60px 120px -10px rgba(0,0,0,0.95)' 
+                                            } : isFrontView ? {
+                                                boxShadow: '0 20px 50px -10px rgba(0,0,0,0.6)'
                                             } : {})
                                         }}
                                     >
@@ -771,15 +868,15 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                         ref={designerAreaRef} 
                                         className={cn(
                                             "relative shrink-0 transition-colors", 
-                                            is3dView ? "overflow-visible" : "overflow-hidden",
-                                            isStageLocked ? "cursor-default" : "cursor-crosshair",
-                                            snapToGrid
+                                            is3dView || isFrontView ? "overflow-visible" : "overflow-hidden",
+                                            isStageLocked || isFrontView ? "cursor-default" : "cursor-crosshair",
+                                            !isFrontView && snapToGrid
                                                 ? "bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%),linear-gradient(to_right,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--muted-foreground)/0.15)_1px,transparent_1px)] bg-background"
                                                 : "bg-background"
                                         )} 
                                         style={{
                                             height: `${stageDepthPx}px`,
-                                            backgroundSize: snapToGrid
+                                            backgroundSize: !isFrontView && snapToGrid
                                                 ? `100% 100%, ${stageScale * 2}px ${stageScale * 2}px, ${stageScale * 2}px ${stageScale * 2}px`
                                                 : '100% 100%',
                                             ...(is3dView ? {
@@ -796,6 +893,21 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                         `repeating-linear-gradient(to bottom, rgba(0, 180, 255, 0.04) 0px, rgba(0, 180, 255, 0.04) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
                                                     ] : [])
                                                 ].join(', '),
+                                            } : isFrontView ? {
+                                                borderRadius: '12px 12px 4px 4px',
+                                                boxShadow: 'inset 0 0 100px rgba(0,0,0,0.9), inset 0 20px 50px rgba(0,150,255,0.05)',
+                                                border: '2px solid rgba(255,255,255,0.1)',
+                                                borderBottom: '24px solid #111',
+                                                background: [
+                                                    'radial-gradient(ellipse at 50% -20%, rgba(0, 180, 255, 0.15) 0%, transparent 70%)',
+                                                    'radial-gradient(ellipse at 20% -10%, rgba(255, 180, 0, 0.12) 0%, transparent 60%)',
+                                                    'radial-gradient(ellipse at 80% -10%, rgba(255, 0, 180, 0.12) 0%, transparent 60%)',
+                                                    'linear-gradient(to bottom, #0a0a0f 0%, #15151e 70%, #1a1a24 100%)',
+                                                    ...(snapToGrid ? [
+                                                        `repeating-linear-gradient(to right, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent ${stageScale * 2}px)`,
+                                                    ] : [])
+                                                ].join(', '),
+                                                position: 'relative',
                                             } : {
                                                 boxShadow: 'inset 0 0 60px rgba(0,0,0,0.15)',
                                                 border: '4px solid hsl(var(--muted-foreground)/0.15)',
@@ -858,7 +970,20 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 />
                                             </>
                                         )}
+                                        {isFrontView && (
+                                            <div className="absolute inset-0 z-50 pointer-events-none flex items-start justify-center pt-8 opacity-0 hover:opacity-100 transition-opacity">
+                                                <div className="bg-background/80 backdrop-blur-md px-4 py-2 rounded-full border border-border shadow-lg flex items-center gap-2">
+                                                    <Info className="w-4 h-4 text-primary" />
+                                                    <span className="text-xs font-medium">Torna alla vista 2D per riposizionare gli elementi.</span>
+                                                </div>
+                                            </div>
+                                        )}
                                         {stageElements.slice().sort((a: any, b: any) => {
+                                            if (isFrontView) {
+                                                if (Math.abs(a.y - b.y) > 2) {
+                                                    return a.y - b.y; // back to front
+                                                }
+                                            }
                                             const aIsRiser = isRiserElement(a) ? 1 : 0;
                                             const bIsRiser = isRiserElement(b) ? 1 : 0;
                                             return bIsRiser - aIsRiser; // risers (-1) come before non-risers
@@ -907,6 +1032,7 @@ export default function StagePlotSection({ stageElements, setStageElements, stag
                                                 iemMixes={iemMixes} 
                                                 is3dView={is3dView} 
                                                 isReadOnly={isReadOnly}
+                                                viewMode={viewMode}
                                             />
                                         );
                                         })}

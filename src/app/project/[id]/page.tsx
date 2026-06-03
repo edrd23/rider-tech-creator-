@@ -229,7 +229,7 @@ export default function ProjectPage() {
     if (!user || !projectDocRef || !firestore) return false;
     setIsSaving(true);
     
-    const timestamp = new Date().toISOString();
+    const timestamp = new Date();
     const newActivity: ActivityLog = { 
       id: Date.now().toString(), 
       timestamp, 
